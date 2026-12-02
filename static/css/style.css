@@ -1,0 +1,397 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f5f8;
+    color: #1e293b;
+    font: 15px Arial, sans-serif;
+}
+
+header {
+    background: #173653;
+    color: white;
+    padding: 16px 4%;
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+header small {
+    font-weight: normal;
+    color: #cbd5e1;
+}
+
+nav {
+    display: flex;
+    gap: 18px;
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+a {
+    color: #1d5b91;
+    text-decoration: none;
+}
+
+header a {
+    color: white;
+}
+
+main {
+    max-width: 1250px;
+    margin: 32px auto;
+    padding: 0 22px;
+}
+
+section,
+article,
+.login {
+    background: white;
+    border: 1px solid #e1e7ee;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 16px 0;
+}
+
+.stats {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.stats article {
+    min-width: 145px;
+    flex: 1;
+}
+
+.stats h2 {
+    font-size: 28px;
+    margin: 8px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    margin: 18px 0;
+    display: table;
+    overflow-x: auto;
+}
+
+td,
+th {
+    text-align: left;
+    padding: 11px;
+    border-bottom: 1px solid #e5eaf0;
+    font-size: 13px;
+}
+
+th {
+    background: #eaf0f6;
+}
+
+input,
+select {
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    width: 100%;
+    margin: 5px 0 12px;
+}
+
+button {
+    background: #1c5689;
+    color: white;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.filters,
+.form {
+    background: white;
+    padding: 16px;
+    border-radius: 9px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+}
+
+.form label {
+    font-size: 13px;
+}
+
+.login {
+    max-width: 420px;
+    margin: 10vh auto;
+    padding: 30px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.flash {
+    padding: 12px;
+    background: #e8f5ec;
+    border-radius: 6px;
+}
+
+.flash.danger {
+    background: #ffeded;
+}
+
+/* Page headings and section headings */
+.page-heading,
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.page-heading p {
+    margin-top: -8px;
+}
+
+.muted {
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Dashboard statistics */
+.stats article {
+    margin: 0;
+    min-width: 150px;
+}
+
+.stats small {
+    color: #64748b;
+}
+
+/* Dashboard layout */
+.dashboard-heading {
+    margin-bottom: 24px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+    gap: 16px;
+}
+
+.dashboard-grid section {
+    min-width: 0;
+}
+
+/* Business sector bars */
+.bar-row {
+    margin: 16px 0;
+}
+
+.bar-row > div:first-child,
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+.bar-track {
+    height: 9px;
+    background: #edf1f5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar-track span {
+    display: block;
+    height: 100%;
+    background: #3977a9;
+    border-radius: 20px;
+}
+
+/* Membership status */
+.status-row {
+    padding: 10px 0;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.note {
+    margin-top: 18px;
+}
+
+/* Tables */
+.table-wrap {
+    overflow-x: auto;
+}
+
+.status-pill {
+    display: inline-block;
+    background: #edf4fa;
+    border-radius: 20px;
+    padding: 4px 9px;
+    font-size: 12px;
+}
+
+/* Recently Updated Records */
+.recent-table {
+    table-layout: fixed;
+}
+
+.recent-table th:nth-child(1),
+.recent-table td:nth-child(1) {
+    width: 30%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.recent-table th:nth-child(2),
+.recent-table td:nth-child(2) {
+    width: 17%;
+}
+
+.recent-table th:nth-child(3),
+.recent-table td:nth-child(3) {
+    width: 23%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.recent-table th:nth-child(4),
+.recent-table td:nth-child(4) {
+    width: 15%;
+}
+
+.recent-table th:nth-child(5),
+.recent-table td:nth-child(5) {
+    width: 15%;
+}
+
+.recent-table td {
+    vertical-align: middle;
+}
+
+/* Membership status colors in the recent records table */
+.status-pill.status-active {
+    background: #e8f5ec;
+    color: #237344;
+}
+
+.status-pill.status-withdrawn {
+    background: #ffeded;
+    color: #a83232;
+}
+
+.status-pill.status-on-leave {
+    background: #fff4dc;
+    color: #946200;
+}
+
+.status-pill.status-non-renewal {
+    background: #f1edff;
+    color: #6545a5;
+}
+
+.recent-date {
+    color: #64748b;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Links and inline forms */
+.primary-link,
+.button-link {
+    display: inline-block;
+    background: #1c5689;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 6px;
+}
+
+.inline-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 300px;
+}
+
+.inline-form select {
+    margin: 0;
+    min-width: 120px;
+}
+
+.inline-form button {
+    white-space: nowrap;
+}
+
+code {
+    background: #f1f5f9;
+    padding: 2px 5px;
+    border-radius: 4px;
+}
+
+/* Responsive layouts */
+@media (max-width: 760px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .inline-form {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 12px;
+    }
+
+    header nav {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        width: 100%;
+        flex: none;
+    }
+
+    header nav a {
+        font-size: 14px;
+    }
+
+    header form {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    main {
+        margin: 20px auto;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .recent-table {
+        min-width: 760px;
+    }
+
+    .recent-table td:nth-child(1),
+    .recent-table td:nth-child(3) {
+        white-space: normal;
+    }
+}

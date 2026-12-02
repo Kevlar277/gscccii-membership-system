@@ -1,0 +1,100 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>{{ 'Edit' if member else 'Add' }} member</h1>
+
+<form class="form" method="post">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% for f, label in [
+        ('registered_business_name', 'Registered business name'),
+        ('business_sector', 'Business sector'),
+        ('sub_sector', 'Sub-sector'),
+        ('business_address', 'Business address'),
+        ('industry_type', 'Industry type / nature of business'),
+        ('organization_type', 'Type of organization'),
+        ('year_joined', 'Year joined'),
+        ('registration_no', 'GSCCCII registration no.'),
+        ('business_size', 'Business size'),
+        ('workforce_classification', 'Workforce classification'),
+        ('official_representatives', 'Official representative/s'),
+        ('representative_gender', 'Representative gender (source heading blank)'),
+        ('position', 'Position'),
+        ('telephone', 'Telephone'),
+        ('fax', 'Fax'),
+        ('cellphone', 'Cellphone'),
+        ('email', 'Email'),
+        ('alternate_representative', 'Alternate representative'),
+        ('remarks', 'Remarks')
+    ] %}
+
+        <label>
+            {{ label }}
+
+            {% if f == 'business_size' %}
+
+                <select name="business_size">
+
+                    <option value="">Select business size</option>
+
+                    {% if member and member.business_size and member.business_size not in ['Large', 'Medium', 'Medium A', 'Medium B', 'Micro', 'N/A', 'Small'] %}
+                        <option value="{{ member.business_size }}" selected>
+                            {{ member.business_size }}
+                        </option>
+                    {% endif %}
+
+                    {% for s in ['Large', 'Medium', 'Medium A', 'Medium B', 'Micro', 'N/A', 'Small'] %}
+
+                        <option value="{{ s }}"
+                            {% if member and member.business_size == s %}selected{% endif %}>
+                            {{ s }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            {% else %}
+
+                <input
+                    name="{{ f }}"
+                    value="{{ (member|attr(f) or '') if member else '' }}"
+                    {% if f == 'registered_business_name' %}required{% endif %}
+                >
+
+            {% endif %}
+
+        </label>
+
+    {% endfor %}
+
+    <label>
+        Status
+
+        <select name="membership_status">
+
+            {% for s in ['Active', 'Inactive', 'On Leave', 'Withdrawn', 'Non-Renewal', 'Archived'] %}
+
+                <option
+                    {% if member and member.membership_status == s %}
+                        selected
+                    {% elif not member and s == 'Active' %}
+                        selected
+                    {% endif %}
+                >
+                    {{ s }}
+                </option>
+
+            {% endfor %}
+
+        </select>
+    </label>
+
+    <button type="submit">Save</button>
+
+</form>
+
+{% endblock %}

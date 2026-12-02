@@ -1,0 +1,91 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>{{ member.registered_business_name }}</h1>
+
+<p>
+    GSCCCII Reg. No. {{ member.registration_no or '—' }}
+    ·
+    <strong>{{ member.membership_status }}</strong>
+    {% if member.is_archived %}
+        · <strong>Archived</strong>
+    {% endif %}
+</p>
+
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0;">
+
+    {% if current_user.role in ['admin', 'staff'] and not member.is_archived %}
+        <a href="{{ url_for('edit', mid=member.id) }}">Edit record</a>
+    {% endif %}
+
+    {% if current_user.role == 'admin' and not member.is_archived %}
+
+        <form method="post"
+              action="{{ url_for('archive', mid=member.id) }}"
+              onsubmit="return confirm('Archive this membership record? It will be retained for reference.')"
+              style="margin: 0;">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Archive record</button>
+        </form>
+
+    {% elif current_user.role == 'admin' and member.is_archived %}
+
+        <p class="muted">This record is archived and retained for reference.</p>
+
+        <form method="post"
+              action="{{ url_for('restore_member', mid=member.id) }}"
+              onsubmit="return confirm('Restore this membership record to the active directory while preserving its membership status?')"
+              style="margin: 0;">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Restore member</button>
+        </form>
+
+        <a href="{{ url_for('archived_members') }}">Back to archived members</a>
+
+    {% endif %}
+
+</div>
+
+<section class="details">
+
+    {% for label, val in [
+        ('Sector', member.business_sector),
+        ('Sub-sector', member.sub_sector),
+        ('Address', member.business_address),
+        ('Industry', member.industry_type),
+        ('Organization', member.organization_type),
+        ('Year joined', member.year_joined),
+        ('Business size', member.business_size),
+        ('Workforce', member.workforce_classification),
+        (
+            'Representatives',
+            (
+                member.official_representatives + ' (' + member.representative_gender + ')'
+                if member.official_representatives and member.representative_gender
+                else member.official_representatives
+            )
+        ),
+        ('Position', member.position),
+        ('Telephone', member.telephone),
+        ('Fax', member.fax),
+        ('Cellphone', member.cellphone),
+        ('Email', member.email),
+        ('Alternate representative', member.alternate_representative),
+        ('Remarks', member.remarks)
+    ] %}
+
+        <p>
+            <small>{{ label }}</small>
+            <br>
+            {{ val or '—' }}
+        </p>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

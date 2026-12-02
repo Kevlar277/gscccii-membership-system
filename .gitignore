@@ -1,0 +1,47 @@
+
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local database and backups
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.bak
+
+# Migration backup and generated cache files
+*.py.bak
+migrations/**/__pycache__/
+
+# One-time local database maintenance scripts
+migrate_archive_status.py
+repair_none_values.py
+
+# Local database inspection utilities
+inspect_*.py

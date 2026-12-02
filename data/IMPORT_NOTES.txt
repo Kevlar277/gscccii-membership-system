@@ -1,0 +1,7 @@
+Source workbook: GSCCCII Database.xlsx
+Primary sheet: Complete Data (headers row 3; records start row 4)
+Imported records: 303
+Sector tabs supplement Sub-sector when business name and registration number match.
+The gender values are stored from source column L; the source header cell is blank.
+Repeated registration numbers are retained; no uniqueness constraint was applied.
+Statuses inferred from remarks are provisional and require Secretariat review.
