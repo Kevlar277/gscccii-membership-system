@@ -122,10 +122,20 @@ def create_app():
              "DATABASE_URL must be configured in production."
          )
 
-     if not database_url.startswith(("postgresql://", "postgresql+psycopg://")):
+     if not database_url.startswith(
+         ("postgresql://", "postgresql+psycopg://")
+     ):
          raise RuntimeError(
              "Production database must use PostgreSQL."
          )
+
+     if database_url.startswith("postgresql://"):
+         database_url = database_url.replace(
+             "postgresql://",
+             "postgresql+psycopg://",
+             1
+         )
+
  else:
      database_url = database_url or (
          "sqlite:///" + os.path.join(
