@@ -339,6 +339,53 @@ code {
     border-radius: 4px;
 }
 
+/* User Accounts Table */
+.accounts-table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.accounts-table th:nth-child(1) { width: 25%; }
+.accounts-table th:nth-child(2) { width: 17%; }
+.accounts-table th:nth-child(3) { width: 21%; }
+.accounts-table th:nth-child(4) { width: 21%; }
+.accounts-table th:nth-child(5) { width: 16%; }
+
+.accounts-table select {
+    width: 100%;
+    min-width: 0;
+}
+
+.accounts-table td {
+    vertical-align: middle;
+}
+
+.accounts-table button {
+    white-space: nowrap;
+}
+
+/* Create Account Button */
+.create-account-form button {
+    width: auto;
+    min-width: 130px;
+    justify-self: end;
+    align-self: center;
+    padding: 10px 20px;
+    margin-top: 10px;
+    margin-right: 35px;
+}
+
+/* Center Update heading above Save buttons */
+.accounts-table th:last-child,
+.accounts-table td:last-child {
+    text-align: center;
+}
+
+.accounts-table td:last-child button {
+    display: block;
+    margin: 0 auto;
+}
+
 /* Responsive layouts */
 @media (max-width: 760px) {
     .dashboard-grid {
@@ -347,6 +394,12 @@ code {
 
     .inline-form {
         flex-wrap: wrap;
+    }
+
+    .create-account-form button {
+        justify-self: center;
+        align-self: center;
+        margin: 10px auto 0;
     }
 }
 

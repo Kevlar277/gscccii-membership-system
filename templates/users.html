@@ -1,4 +1,115 @@
-{% extends 'base.html' %}{% block content %}<h1>User accounts</h1><p class="muted">Assign the minimum access level each Secretariat user needs.</p>
-<section><h2>Create account</h2><form method="post" class="form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Full name<input name="full_name" required></label><label>Username<input name="username" required autocomplete="off"></label><label>Password (12+ characters)<input type="password" name="password" minlength="12" required autocomplete="new-password"></label><label>Role<select name="role"><option value="viewer">Viewer — view records only</option><option value="staff">Staff — add and edit records</option><option value="admin">Administrator — full system access</option></select></label><button>Create account</button></form></section>
-<section><h2>Existing accounts</h2><div class="table-wrap"><table><tr><th>Name</th><th>Username</th><th>Access level</th><th>Account status</th><th>Update</th></tr>{% for u in users %}<tr><td>{{u.full_name}}{% if u.id==current_user.id %} <small>(you)</small>{% endif %}</td><td>{{u.username}}</td><td colspan="3"><form method="post" action="{{url_for('update_user',uid=u.id)}}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="role"><option value="viewer" {% if u.role=='viewer' %}selected{% endif %}>Viewer</option><option value="staff" {% if u.role=='staff' %}selected{% endif %}>Staff</option><option value="admin" {% if u.role=='admin' %}selected{% endif %}>Administrator</option></select><select name="is_active"><option value="1" {% if u.is_active %}selected{% endif %}>Active</option><option value="0" {% if not u.is_active %}selected{% endif %}>Deactivated</option></select><button>Save</button></form></td></tr>{% endfor %}</table></div></section>
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h1>User accounts</h1>
+<p class="muted">Assign the minimum access level each Secretariat user needs.</p>
+
+<section>
+    <h2>Create account</h2>
+
+    <form method="post" class="form create-account-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <label>
+            Full name
+            <input name="full_name" required>
+        </label>
+
+        <label>
+            Username
+            <input name="username" required autocomplete="off">
+        </label>
+
+        <label>
+            Password (12+ characters)
+            <input type="password" name="password" minlength="12"
+                   required autocomplete="new-password">
+        </label>
+
+        <label>
+            Role
+            <select name="role">
+                <option value="viewer">Viewer — view records only</option>
+                <option value="staff">Staff — add and edit records</option>
+                <option value="admin">Administrator — full system access</option>
+            </select>
+        </label>
+
+        <button type="submit">Create account</button>
+    </form>
+</section>
+
+<section>
+    <h2>Existing accounts</h2>
+
+    <div class="table-wrap">
+        <table class="accounts-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Access level</th>
+                    <th>Account status</th>
+                    <th>Update</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        {{ u.full_name }}
+                        {% if u.id == current_user.id %}
+                            <small>(you)</small>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ u.username }}</td>
+
+                    <td>
+                        <form method="post"
+                              action="{{ url_for('update_user', uid=u.id) }}"
+                              id="update-user-{{ u.id }}">
+                            <input type="hidden" name="csrf_token"
+                                   value="{{ csrf_token() }}">
+                        </form>
+
+                        <select name="role" form="update-user-{{ u.id }}">
+                            <option value="viewer" {% if u.role == 'viewer' %}selected{% endif %}>
+                                Viewer
+                            </option>
+                            <option value="staff" {% if u.role == 'staff' %}selected{% endif %}>
+                                Staff
+                            </option>
+                            <option value="admin" {% if u.role == 'admin' %}selected{% endif %}>
+                                Administrator
+                            </option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <select name="is_active" form="update-user-{{ u.id }}">
+                            <option value="1" {% if u.is_active %}selected{% endif %}>
+                                Active
+                            </option>
+                            <option value="0" {% if not u.is_active %}selected{% endif %}>
+                                Deactivated
+                            </option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <button type="submit" form="update-user-{{ u.id }}">
+                            Save
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
 {% endblock %}
