@@ -61,6 +61,7 @@ article,
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
+    margin-bottom: 16px;
 }
 
 .stats article {
@@ -112,6 +113,17 @@ button {
     cursor: pointer;
 }
 
+button:hover {
+    background: #16436b;
+    transition: background-color 0.2s ease;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #3977a9;
+    outline-offset: 3px;
+}
+
 .filters,
 .form {
     background: white;
@@ -120,6 +132,34 @@ button {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
     gap: 10px;
+}
+
+/* Membership Directory Filters */
+.filters {
+    grid-template-columns: minmax(240px, 1.5fr) repeat(3, minmax(150px, 1fr)) auto;
+    align-items: center;
+}
+
+.filters input,
+.filters select,
+.filters button {
+    width: 100%;
+    height: 40px;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.filters button {
+    padding: 0 20px;
+}
+
+.filters a {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-left: 2px;
+    margin-top: 6px;
+    margin-bottom: 2px;
 }
 
 .form label {
@@ -184,11 +224,12 @@ button {
 .dashboard-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
-    gap: 16px;
+    gap: 20px;
 }
 
 .dashboard-grid section {
     min-width: 0;
+    margin: 0;
 }
 
 /* Business sector bars */
@@ -317,6 +358,12 @@ button {
     border-radius: 6px;
 }
 
+.primary-link:hover,
+.button-link:hover {
+    background: #16436b;
+    transition: background-color 0.2s ease;
+}
+
 .inline-form {
     display: flex;
     align-items: center;
@@ -366,13 +413,12 @@ code {
 
 /* Create Account Button */
 .create-account-form button {
-    width: auto;
-    min-width: 130px;
-    justify-self: end;
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
     align-self: center;
     padding: 10px 20px;
-    margin-top: 10px;
-    margin-right: 35px;
+    margin: 10px 0 0;
 }
 
 /* Center Update heading above Save buttons */
@@ -383,10 +429,120 @@ code {
 
 .accounts-table td:last-child button {
     display: block;
-    margin: 0 auto;
+    width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* Archived Members Search */
+.archived-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.archived-filters input {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.archived-filters button {
+    min-width: 0;
+    width: auto;
+    height: 40px;
+    padding: 0 14px;
+    margin: 0;
+}
+
+.archived-filters a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    grid-column: auto;
+    justify-self: stretch;
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 10px;
+    margin: 0;
+    white-space: nowrap;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: white;
+    color: #1c5689;
+}
+
+.archived-filters a:hover {
+    background: #eaf0f6;
+}
+
+/* Archived Members Action Buttons */
+.archived-action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.archived-action-buttons .restore-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.archived-action-buttons .archived-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 32px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 5px;
+    background-color: #285b8e;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.archived-action-buttons .archived-action-btn {
+    transition: background-color 0.2s ease;
+}
+
+.archived-action-buttons .archived-action-btn:hover {
+    background-color: #16436b;
+}
+
+/* Center Archived Members Action Column */
+.archived-table th:last-child,
+.archived-table td:last-child {
+    text-align: center;
+}
+
+.archived-table .archived-action-buttons {
+    justify-content: center;
 }
 
 /* Responsive layouts */
+@media (max-width: 900px) {
+    .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .archived-filters {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .archived-filters a {
+        grid-column: auto;
+        justify-self: stretch;
+    }
+}
+
 @media (max-width: 760px) {
     .dashboard-grid {
         grid-template-columns: 1fr;
@@ -439,6 +595,111 @@ code {
         white-space: nowrap;
     }
 
+    .archived-filters {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .archived-filters input {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+    .archived-filters button {
+        width: auto;
+        min-width: 0;
+        height: 40px;
+        padding: 0 10px;
+        margin: 0;
+    }
+
+    .archived-filters a {
+        grid-column: auto;
+        justify-self: stretch;
+        min-width: 0;
+        min-height: 40px;
+        margin: 0;
+        padding: 0 8px;
+    }
+
+    .archived-table {
+        display: block;
+        width: 100%;
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .archived-table thead {
+        display: none;
+    }
+
+    .archived-table tbody,
+    .archived-table tr,
+    .archived-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .archived-table tbody tr {
+        background: white;
+        border: 1px solid #e1e7ee;
+        border-radius: 9px;
+        padding: 12px;
+        margin-bottom: 16px;
+    }
+
+    .archived-table td {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 4px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: right;
+    }
+
+    .archived-table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        text-align: left;
+        flex: 0 0 42%;
+    }
+
+    .archived-table td:last-child {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+        padding-top: 14px;
+    }
+
+    .archived-table td:last-child::before {
+    display: block;
+        flex: 0 0 auto;
+        margin: 0;
+    }
+
+    .archived-action-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: nowrap;
+    }
+
+    .archived-table .no-archived-members {
+        display: block;
+        text-align: center;
+    }
+
+    .archived-table .no-archived-members::before {
+        content: none;
+    }
+
     .recent-table {
         min-width: 760px;
     }
@@ -446,5 +707,11 @@ code {
     .recent-table td:nth-child(1),
     .recent-table td:nth-child(3) {
         white-space: normal;
+    }
+}
+
+@media (max-width: 500px) {
+    .filters {
+        grid-template-columns: 1fr;
     }
 }

@@ -441,7 +441,7 @@ def create_app():
      db.session.commit()
 
      flash("Member successfully restored.", "success")
-     return redirect(url_for("detail", mid=m.id))
+     return redirect(url_for("archived_members"))
 
  @app.route("/users",methods=["GET","POST"])
  @admin
