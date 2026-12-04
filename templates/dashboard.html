@@ -130,6 +130,7 @@
         <a href="{{ url_for('members') }}">Browse directory →</a>
     </div>
 
+    
     <div class="table-wrap">
         <table class="recent-table">
             <thead>
@@ -145,24 +146,28 @@
             <tbody>
                 {% for m in recent %}
                 <tr>
-                    <td>
+                    <td data-label="Business">
                         <a href="{{ url_for('detail', mid=m.id) }}">
                             {{ m.registered_business_name }}
                         </a>
                     </td>
 
-                    <td>{{ m.registration_no or '—' }}</td>
+                    <td data-label="Registration no.">
+                        {{ m.registration_no or '—' }}
+                    </td>
 
-                    <td>{{ m.business_sector or '—' }}</td>
+                    <td data-label="Sector">
+                        {{ m.business_sector or '—' }}
+                    </td>
 
-                    <td>
+                    <td data-label="Status">
                         {% set status_class = m.membership_status|lower|replace(' ', '-') %}
                         <span class="status-pill status-{{ status_class }}">
                             {{ m.membership_status }}
                         </span>
                     </td>
 
-                    <td>
+                    <td data-label="Last updated">
                         <span class="recent-date">
                             {{ m.updated_at.strftime('%b %d, %Y') if m.updated_at else '—' }}
                         </span>

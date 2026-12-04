@@ -193,7 +193,7 @@ a:focus-visible {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
+    gap: 18px;
     flex-wrap: wrap;
 }
 
@@ -266,8 +266,10 @@ a:focus-visible {
     border-bottom: 1px solid #edf1f5;
 }
 
-.note {
-    margin-top: 18px;
+/* Reduce spacing below Members by business sector */
+.section-heading + .note {
+    margin-top: 0;
+    margin-bottom: 10px;
 }
 
 /* Tables */
@@ -386,10 +388,17 @@ code {
     border-radius: 4px;
 }
 
-/* User Accounts Table */
+/* Fixed column widths for User Accounts Table */
 .accounts-table {
     width: 100%;
     table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.accounts-table th,
+.accounts-table td {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
 .accounts-table th:nth-child(1) { width: 25%; }
@@ -515,6 +524,19 @@ code {
     background-color: #16436b;
 }
 
+/* Fixed column widths for Archived Members table */
+.archived-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.archived-table th,
+.archived-table td {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
 /* Center Archived Members Action Column */
 .archived-table th:last-child,
 .archived-table td:last-child {
@@ -525,21 +547,211 @@ code {
     justify-content: center;
 }
 
+/* Pagination and Table Summary */
+.table-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+}
+
+.table-summary p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.page-size-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-size-form label {
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.page-size-form select {
+    width: auto;
+    min-width: 75px;
+    margin: 0;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 24px 0;
+}
+
+.pagination a,
+.pagination .current-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 7px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.pagination a {
+    background: white;
+    color: #1c5689;
+}
+
+.pagination a:hover {
+    background: #eaf0f6;
+}
+
+.pagination .current-page {
+    background: #1c5689;
+    border-color: #1c5689;
+    color: white;
+    font-weight: bold;
+}
+
+.pagination-ellipsis {
+    color: #64748b;
+    padding: 0 3px;
+}
+
+/* Fixed column widths for Audit Log */
+.audit-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.audit-table th,
+.audit-table td {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.audit-table th:nth-child(1),
+.audit-table td:nth-child(1) {
+    width: 18%;
+}
+
+.audit-table th:nth-child(2),
+.audit-table td:nth-child(2) {
+    width: 10%;
+}
+
+.audit-table th:nth-child(3),
+.audit-table td:nth-child(3) {
+    width: 15%;
+}
+
+.audit-table th:nth-child(4),
+.audit-table td:nth-child(4) {
+    width: 15%;
+}
+
+.audit-table th:nth-child(5),
+.audit-table td:nth-child(5) {
+    width: 42%;
+}
+
+/* Membership Directory - Fixed and Proportional Column Widths */
+.members-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.members-table th,
+.members-table td {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+/* Business name */
+.members-table th:nth-child(1),
+.members-table td:nth-child(1) {
+    width: 20%;
+}
+
+/* Registration number */
+.members-table th:nth-child(2),
+.members-table td:nth-child(2) {
+    width: 9%;
+}
+
+/* Sector */
+.members-table th:nth-child(3),
+.members-table td:nth-child(3) {
+    width: 21%;
+}
+
+/* Business size */
+.members-table th:nth-child(4),
+.members-table td:nth-child(4) {
+    width: 12%;
+}
+
+/* Representative */
+.members-table th:nth-child(5),
+.members-table td:nth-child(5) {
+    width: 25%;
+}
+
+/* Status */
+.members-table th:nth-child(6),
+.members-table td:nth-child(6) {
+    width: 13%;
+}
+
+/* Duplicate registration numbers table */
+.duplicate-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.duplicate-table {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.duplicate-table th,
+.duplicate-table td {
+    padding: 12px 10px;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+.duplicate-table th:nth-child(1),
+.duplicate-table td:nth-child(1) {
+    width: 43%;
+}
+
+.duplicate-table th:nth-child(2),
+.duplicate-table td:nth-child(2) {
+    width: 20%;
+    text-align: center;
+}
+
+.duplicate-table th:nth-child(3),
+.duplicate-table td:nth-child(3) {
+    width: 37%;
+}
+
 /* Responsive layouts */
 @media (max-width: 900px) {
     .filters {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 768px) {
-    .archived-filters {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-    }
-
-    .archived-filters a {
-        grid-column: auto;
-        justify-self: stretch;
     }
 }
 
@@ -556,6 +768,15 @@ code {
         justify-self: center;
         align-self: center;
         margin: 10px auto 0;
+    }
+
+    .archived-filters {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .archived-filters a {
+        grid-column: auto;
+        justify-self: stretch;
     }
 }
 
@@ -593,6 +814,29 @@ code {
         display: block;
         overflow-x: auto;
         white-space: nowrap;
+    }
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .section-heading h2 {
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .section-heading a {
+        flex-shrink: 0;
+    }
+
+    .section-heading + .note {
+        margin-top: 0;
+        margin-bottom: 16px;
+        line-height: 1.5;
     }
 
     .archived-filters {
@@ -683,14 +927,6 @@ code {
         margin: 0;
     }
 
-    .archived-action-buttons {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        gap: 8px;
-        flex-wrap: nowrap;
-    }
-
     .archived-table .no-archived-members {
         display: block;
         text-align: center;
@@ -700,13 +936,412 @@ code {
         content: none;
     }
 
-    .recent-table {
-        min-width: 760px;
+    .archived-action-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        flex-wrap: nowrap;
     }
 
-    .recent-table td:nth-child(1),
-    .recent-table td:nth-child(3) {
+    .members-table {
+        display: block;
+        width: 100%;
+        table-layout: auto;
+        overflow: visible;
         white-space: normal;
+    }
+
+    .members-table thead {
+        display: none;
+    }
+
+    .members-table tbody,
+    .members-table tbody tr {
+        display: block;
+        width: 100%;
+    }
+
+    .members-table tbody tr {
+        box-sizing: border-box;
+        background: white;
+        border: 1px solid #e1e7ee;
+        border-radius: 9px;
+        padding: 12px;
+        margin-bottom: 16px;
+    }
+
+    /* Reset desktop column widths on mobile */
+    .members-table tbody tr td:nth-child(n) {
+        box-sizing: border-box;
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 4px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: right;
+    }
+
+    /* Field labels */
+    .members-table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        text-align: left;
+        flex: 0 0 42%;
+        min-width: 0;
+    }
+
+    /* Business name and other linked values */
+    .members-table td a {
+        display: block;
+        flex: 1 1 58%;
+        min-width: 0;
+        max-width: none;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        text-align: right;
+    }
+
+    /* Empty search results */
+    .members-table tbody tr td.no-members {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+
+    .members-table .no-members::before {
+        content: none;
+    }
+
+    /* Mobile Audit Logs - Card Layout */
+    .audit-table {
+        display: block;
+        width: 100%;
+        table-layout: auto;
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .audit-table thead {
+        display: none;
+    }
+
+    .audit-table tbody,
+    .audit-table tbody tr {
+        display: block;
+        width: 100%;
+    }
+
+    .audit-table tbody tr {
+        box-sizing: border-box;
+        width: 100%;
+        background: white;
+        border: 1px solid #e1e7ee;
+        border-radius: 9px;
+        padding: 12px;
+        margin-bottom: 16px;
+    }
+
+    /* Override desktop column widths */
+    .audit-table tbody tr td:nth-child(n) {
+        box-sizing: border-box;
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 4px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        text-align: right;
+    }
+
+    /* Field labels */
+    .audit-table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        text-align: left;
+        flex: 0 0 35%;
+        min-width: 0;
+    }
+
+    /* Empty audit logs */
+    .audit-table tbody tr td.no-audit-logs {
+        display: block;
+        width: 100%;
+        text-align: center;
+    }
+
+    .audit-table .no-audit-logs::before {
+        content: none;
+    }
+
+    /* Mobile User Accounts - Card Layout */
+    .accounts-table {
+        display: block;
+        width: 100%;
+        table-layout: auto;
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .accounts-table thead {
+        display: none;
+    }
+
+    .accounts-table tbody,
+    .accounts-table tbody tr {
+        display: block;
+        width: 100%;
+    }
+
+    .accounts-table tbody tr {
+        box-sizing: border-box;
+        width: 100%;
+        background: white;
+        border: 1px solid #e1e7ee;
+        border-radius: 9px;
+        padding: 12px;
+        margin-bottom: 16px;
+    }
+
+    .accounts-table tbody tr td:nth-child(n) {
+        box-sizing: border-box;
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 4px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        text-align: right;
+    }
+
+    .accounts-table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        text-align: left;
+        flex: 0 0 35%;
+        min-width: 0;
+    }
+
+    .accounts-table td select {
+        max-width: 65%;
+        min-width: 0;
+    }
+
+    .accounts-table td form {
+        display: none;
+    }
+
+    .accounts-table td button {
+        margin-left: auto;
+    }
+
+    /* Vertically center labels beside controls */
+    .accounts-table td:nth-child(3),
+    .accounts-table td:nth-child(4),
+    .accounts-table td:nth-child(5) {
+        align-items: center;
+    }
+
+    /* Keep controls properly aligned */
+    .accounts-table td:nth-child(3) select,
+    .accounts-table td:nth-child(4) select {
+        align-self: center;
+    }
+
+    .accounts-table td:nth-child(5) button {
+        align-self: center;
+    }
+
+    /* Keep the current-user indicator beside the name */
+    .accounts-table .account-name {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-wrap: wrap;
+        min-width: 0;
+        text-align: right;
+    }
+
+    .accounts-table .account-name small {
+        font-size: 0.8em;
+        color: #64748b;
+        white-space: nowrap;
+    }
+
+    /* Fix vertical alignment of account controls and labels */
+    .accounts-table tbody tr td:nth-child(3),
+    .accounts-table tbody tr td:nth-child(4),
+    .accounts-table tbody tr td:nth-child(5) {
+        align-items: center;
+    }
+
+    .accounts-table tbody tr td:nth-child(3)::before,
+    .accounts-table tbody tr td:nth-child(4)::before,
+    .accounts-table tbody tr td:nth-child(5)::before {
+        align-self: center;
+    }
+
+    /* Recent Members mobile card layout */
+    .recent-table {
+        display: block;
+        width: 100%;
+        table-layout: fixed;
+        border-collapse: collapse;
+        overflow: visible;
+        white-space: normal;
+    }
+
+    .recent-table th,
+    .recent-table td {
+        overflow-wrap: anywhere;
+        word-wrap: break-word;
+    }
+
+    .recent-table thead {
+        display: none;
+    }
+
+    .recent-table tbody,
+    .recent-table tbody tr {
+        display: block;
+        width: 100%;
+    }
+
+    .recent-table tbody tr {
+        box-sizing: border-box;
+        background: white;
+        border: 1px solid #e1e7ee;
+        border-radius: 9px;
+        padding: 12px;
+        margin-bottom: 16px;
+    }
+
+    .recent-table tbody tr td:nth-child(n) {
+        box-sizing: border-box;
+        display: flex;
+        width: 100%;
+        min-width: 0;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 10px 4px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+        text-align: right;
+        border-bottom: 1px solid #e1e7ee;
+    }
+
+    .recent-table td::before {
+        content: attr(data-label);
+        font-weight: bold;
+        text-align: left;
+        flex: 0 0 42%;
+        min-width: 0;
+    }
+
+    .recent-table td:last-child {
+        border-bottom: none;
+    }
+
+    .recent-table .status-pill {
+        max-width: 58%;
+    }
+
+    .recent-table tbody tr td[colspan] {
+        display: block;
+        text-align: center;
+    }
+
+    .recent-table tbody tr td[colspan]::before {
+        content: none;
+    }
+
+    /* Center the Status label vertically beside its value */
+    .recent-table tbody tr td[data-label="Status"] {
+        align-items: center;
+    }
+
+    .recent-table tbody tr td[data-label="Status"]::before {
+        align-self: center;
+    }
+
+    .duplicate-table-wrap {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .duplicate-table {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0 !important;
+        table-layout: fixed;
+    }
+
+    .duplicate-table th,
+    .duplicate-table td {
+        padding: 10px 6px;
+        font-size: 14px;
+    }
+
+    .duplicate-table th:nth-child(1),
+    .duplicate-table td:nth-child(1) {
+        width: 40%;
+    }
+
+    .duplicate-table th:nth-child(2),
+    .duplicate-table td:nth-child(2) {
+        width: 20%;
+        white-space: nowrap;
+    }
+
+    .duplicate-table th:nth-child(3),
+    .duplicate-table td:nth-child(3) {
+        width: 40%;
+    }
+
+    .duplicate-table th {
+        overflow-wrap: normal;
+    }
+
+    .duplicate-table td a {
+        display: inline-block;
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    .table-summary {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .pagination {
+        gap: 6px;
+    }
+
+    .pagination a,
+    .pagination .current-page {
+        min-width: 34px;
+        min-height: 34px;
+        padding: 6px 9px;
     }
 }
 

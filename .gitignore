@@ -45,3 +45,11 @@ repair_none_values.py
 
 # Local database inspection utilities
 inspect_*.py
+
+# One-time database migration and verification scripts
+check_migration_types.py
+migrate_sqlite_to_neon.py
+verify_sqlite_neon.py
+
+# Render database backup
+render_database_backup.txt

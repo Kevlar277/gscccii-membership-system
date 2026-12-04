@@ -290,6 +290,12 @@ def create_app():
      status = request.args.get("status", "")
      business_size = request.args.get("business_size", "")
 
+     page = request.args.get("page", 1, type=int)
+     per_page = request.args.get("per_page", 20, type=int)
+
+     if per_page not in [20, 50, 100]:
+         per_page = 20
+
      # Exclude archived records from the regular directory
      query = Member.query.filter_by(is_archived=False)
 
@@ -318,10 +324,14 @@ def create_app():
      if business_size:
          query = query.filter_by(business_size=business_size)
 
-     # Retrieve matching members
-     items = query.order_by(
+     # Retrieve matching members with pagination
+     pagination = query.order_by(
          Member.registered_business_name
-     ).all()
+     ).paginate(
+         page=page,
+         per_page=per_page,
+         error_out=False
+     )
 
      # Retrieve available business sectors
      sectors = [
@@ -345,7 +355,9 @@ def create_app():
 
      return render_template(
          "members.html",
-         members=items,
+         members=pagination.items,
+         pagination=pagination,
+         per_page=per_page,
          q=q,
          sector=sector,
          status=status,
@@ -398,6 +410,12 @@ def create_app():
  def archived_members():
      q = request.args.get("q", "").strip()
 
+     page = request.args.get("page", 1, type=int)
+     per_page = request.args.get("per_page", 20, type=int)
+
+     if per_page not in [20, 50, 100]:
+         per_page = 20
+
      # Retrieve only archived records
      query = Member.query.filter_by(is_archived=True)
 
@@ -410,13 +428,19 @@ def create_app():
              )
          )
 
-     items = query.order_by(
+     pagination = query.order_by(
          Member.registered_business_name
-     ).all()
+     ).paginate(
+         page=page,
+         per_page=per_page,
+         error_out=False
+     )
 
      return render_template(
          "archived_members.html",
-         members=items,
+         members=pagination.items,
+         pagination=pagination,
+         per_page=per_page,
          q=q
      )
 
@@ -443,16 +467,64 @@ def create_app():
      flash("Member successfully restored.", "success")
      return redirect(url_for("archived_members"))
 
- @app.route("/users",methods=["GET","POST"])
+ @app.route("/users", methods=["GET", "POST"])
  @admin
  def users():
-  if request.method=="POST":
-   username=request.form.get("username","").strip(); password=request.form.get("password",""); name=request.form.get("full_name","").strip(); role=request.form.get("role","staff")
-   if not username or not name or len(password)<12 or role not in ("admin","staff","viewer"): flash("Provide valid details and a password of at least 12 characters.","danger")
-   elif User.query.filter_by(username=username).first(): flash("Username already exists.","danger")
-   else:
-    u=User(username=username,full_name=name,role=role); u.set_password(password); db.session.add(u); db.session.flush(); log("Create user","User",u.id,username); db.session.commit(); flash("Account created.","success")
-  return render_template("users.html",users=User.query.order_by(User.username).all())
+     if request.method == "POST":
+         username = request.form.get("username", "").strip()
+         password = request.form.get("password", "")
+         name = request.form.get("full_name", "").strip()
+         role = request.form.get("role", "staff")
+
+         if not username or not name or len(password) < 12 or role not in ("admin", "staff", "viewer"):
+             flash(
+                 "Provide valid details and a password of at least 12 characters.",
+                 "danger"
+             )
+
+         elif User.query.filter_by(username=username).first():
+             flash("Username already exists.", "danger")
+
+         else:
+             u = User(
+                 username=username,
+                 full_name=name,
+                 role=role
+             )
+             u.set_password(password)
+
+             db.session.add(u)
+             db.session.flush()
+
+             log("Create user", "User", u.id, username)
+
+             db.session.commit()
+
+             flash("Account created.", "success")
+
+             return redirect(url_for("users"))
+
+     page = request.args.get("page", 1, type=int)
+     per_page = request.args.get("per_page", 20, type=int)
+
+     if per_page not in [20, 50, 100]:
+         per_page = 20
+
+     pagination = User.query.order_by(
+         User.username
+     ).paginate(
+         page=page,
+         per_page=per_page,
+         error_out=False
+     )
+
+     return render_template(
+         "users.html",
+         users=pagination.items,
+         pagination=pagination,
+         per_page=per_page
+     )
+
  @app.post("/users/<int:uid>/update")
  @admin
  def update_user(uid):
@@ -490,9 +562,30 @@ def create_app():
    return send_file(tmp.name,as_attachment=True,download_name=f"gscccii_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db",mimetype="application/octet-stream")
   finally:
    source.close()
+ 
  @app.route("/audit")
  @admin
- def audit(): return render_template("audit.html",logs=AuditLog.query.order_by(AuditLog.created_at.desc()).limit(300).all())
+ def audit():
+     page = request.args.get("page", 1, type=int)
+     per_page = request.args.get("per_page", 20, type=int)
+
+     if per_page not in [20, 50, 100]:
+         per_page = 20
+
+     pagination = AuditLog.query.order_by(
+         AuditLog.created_at.desc()
+     ).paginate(
+         page=page,
+         per_page=per_page,
+         error_out=False
+     )
+
+     return render_template(
+         "audit.html",
+         logs=pagination.items,
+         pagination=pagination,
+         per_page=per_page
+     )
 
  @app.route("/export.xlsx")
  @staff_or_admin

@@ -44,6 +44,22 @@
 <section>
     <h2>Existing accounts</h2>
 
+    <div class="table-summary">
+        <p>
+            Showing {{ pagination.first }}–{{ pagination.last }}
+            of {{ pagination.total }} user accounts
+        </p>
+
+        <form method="GET" class="page-size-form">
+            <label for="per_page">Records per page:</label>
+            <select name="per_page" id="per_page" onchange="this.form.submit()">
+                <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+                <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+            </select>
+        </form>
+    </div>
+
     <div class="table-wrap">
         <table class="accounts-table">
             <thead>
@@ -59,21 +75,25 @@
             <tbody>
                 {% for u in users %}
                 <tr>
-                    <td>
-                        {{ u.full_name }}
-                        {% if u.id == current_user.id %}
-                            <small>(you)</small>
-                        {% endif %}
+                    <td data-label="Name">
+                        <span class="account-name">
+                            {{ u.full_name }}
+                            {% if u.id == current_user.id %}
+                                <small>(you)</small>
+                            {% endif %}
+                        </span>
                     </td>
 
-                    <td>{{ u.username }}</td>
+                    <td data-label="Username">
+                        {{ u.username }}
+                    </td>
 
-                    <td>
+                    <td data-label="Access level">
                         <form method="post"
-                              action="{{ url_for('update_user', uid=u.id) }}"
-                              id="update-user-{{ u.id }}">
+                            action="{{ url_for('update_user', uid=u.id) }}"
+                            id="update-user-{{ u.id }}">
                             <input type="hidden" name="csrf_token"
-                                   value="{{ csrf_token() }}">
+                                value="{{ csrf_token() }}">
                         </form>
 
                         <select name="role" form="update-user-{{ u.id }}">
@@ -89,7 +109,7 @@
                         </select>
                     </td>
 
-                    <td>
+                    <td data-label="Account status">
                         <select name="is_active" form="update-user-{{ u.id }}">
                             <option value="1" {% if u.is_active %}selected{% endif %}>
                                 Active
@@ -100,7 +120,7 @@
                         </select>
                     </td>
 
-                    <td>
+                    <td data-label="Actions">
                         <button type="submit" form="update-user-{{ u.id }}">
                             Save
                         </button>
@@ -110,6 +130,38 @@
             </tbody>
         </table>
     </div>
+
+    {% if pagination.pages > 1 %}
+    <nav class="pagination" aria-label="User account pages">
+
+        {% if pagination.has_prev %}
+            <a href="{{ url_for('users', page=pagination.prev_num, per_page=per_page) }}">
+                Previous
+            </a>
+        {% endif %}
+
+        {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if page_num %}
+                {% if page_num == pagination.page %}
+                    <span class="current-page">{{ page_num }}</span>
+                {% else %}
+                    <a href="{{ url_for('users', page=page_num, per_page=per_page) }}">
+                        {{ page_num }}
+                    </a>
+                {% endif %}
+            {% else %}
+                <span class="pagination-ellipsis">…</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+            <a href="{{ url_for('users', page=pagination.next_num, per_page=per_page) }}">
+                Next
+            </a>
+        {% endif %}
+
+    </nav>
+    {% endif %}
 </section>
 
 {% endblock %}

@@ -1,1 +1,91 @@
-{% extends 'base.html' %}{% block content %}<h1>Audit log</h1><table><tr><th>When</th><th>User</th><th>Action</th><th>Record</th><th>Details</th></tr>{% for l in logs %}<tr><td>{{ l.created_at | manila_time }}</td><td>{{l.user_id}}</td><td>{{l.action}}</td><td>{{l.record_type}} #{{l.record_id}}</td><td>{{l.details}}</td></tr>{% endfor %}</table>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Audit log</h1>
+
+<div class="table-summary">
+    <p>
+        Showing {{ pagination.first }}–{{ pagination.last }}
+        of {{ pagination.total }} audit logs
+    </p>
+
+    <form method="GET" class="page-size-form">
+        <label for="per_page">Records per page:</label>
+        <select name="per_page" id="per_page" onchange="this.form.submit()">
+            <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+            <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+            <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+        </select>
+    </form>
+</div>
+
+<table class="audit-table">
+    <thead>
+        <tr>
+            <th>When</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Record</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for l in logs %}
+        <tr>
+            <td data-label="When">
+                {{ l.created_at | manila_time }}
+            </td>
+
+            <td data-label="User">
+                {{ l.user_id }}
+            </td>
+
+            <td data-label="Action">
+                {{ l.action }}
+            </td>
+
+            <td data-label="Record">
+                {{ l.record_type }} #{{ l.record_id }}
+            </td>
+
+            <td data-label="Details">
+                {{ l.details or '—' }}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" class="no-audit-logs">
+                No audit logs found.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Audit log pages">
+    {% if pagination.has_prev %}
+        <a href="{{ url_for('audit', page=pagination.prev_num, per_page=per_page) }}">Previous</a>
+    {% endif %}
+
+    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if page_num %}
+            {% if page_num == pagination.page %}
+                <span class="current-page">{{ page_num }}</span>
+            {% else %}
+                <a href="{{ url_for('audit', page=page_num, per_page=per_page) }}">{{ page_num }}</a>
+            {% endif %}
+        {% else %}
+            <span class="pagination-ellipsis">…</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if pagination.has_next %}
+        <a href="{{ url_for('audit', page=pagination.next_num, per_page=per_page) }}">Next</a>
+    {% endif %}
+</nav>
+{% endif %}
+
+{% endblock %}

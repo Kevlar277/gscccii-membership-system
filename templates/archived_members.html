@@ -20,6 +20,24 @@
     <a href="{{ url_for('archived_members') }}">Clear</a>
 </form>
 
+<div class="table-summary">
+    <p>
+        Showing {{ pagination.first }}–{{ pagination.last }}
+        of {{ pagination.total }} archived members
+    </p>
+
+    <form method="GET" class="page-size-form">
+        <input type="hidden" name="q" value="{{ q }}">
+
+        <label for="per_page">Records per page:</label>
+        <select name="per_page" id="per_page" onchange="this.form.submit()">
+            <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
+            <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+            <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+        </select>
+    </form>
+</div>
+
 <div class="table-wrap">
     <table class="archived-table">
         <thead>
@@ -89,5 +107,37 @@
         </tbody>
     </table>
 </div>
+
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Archived member pages">
+
+    {% if pagination.has_prev %}
+        <a href="{{ url_for('archived_members', page=pagination.prev_num, per_page=per_page, q=q) }}">
+            Previous
+        </a>
+    {% endif %}
+
+    {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if page_num %}
+            {% if page_num == pagination.page %}
+                <span class="current-page">{{ page_num }}</span>
+            {% else %}
+                <a href="{{ url_for('archived_members', page=page_num, per_page=per_page, q=q) }}">
+                    {{ page_num }}
+                </a>
+            {% endif %}
+        {% else %}
+            <span class="pagination-ellipsis">…</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if pagination.has_next %}
+        <a href="{{ url_for('archived_members', page=pagination.next_num, per_page=per_page, q=q) }}">
+            Next
+        </a>
+    {% endif %}
+
+</nav>
+{% endif %}
 
 {% endblock %}
