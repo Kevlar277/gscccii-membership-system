@@ -78,7 +78,7 @@ table {
     width: 100%;
     border-collapse: collapse;
     background: white;
-    margin: 18px 0;
+    margin: 0;
     display: table;
     overflow-x: auto;
 }
@@ -763,7 +763,6 @@ code {
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    margin: 0;
     table-layout: fixed;
     border-collapse: collapse;
 }
@@ -891,18 +890,14 @@ code {
         flex-direction: column;
         align-items: flex-start;
         justify-content: flex-start;
-        gap: 8px;
-        padding: 12px 0;
+        gap: 14px;
+        padding: 12px 0 20px;
         margin: 0;
     }
 
     .recent-records-heading h2,
     .recent-records-heading a {
         margin: 0;
-    }
-
-    .recent-records-heading h2,
-    .recent-records-heading a {
         line-height: 1.3;
     }
 
