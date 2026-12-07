@@ -858,6 +858,11 @@ code {
         white-space: nowrap;
     }
 
+    /* Members by Business Sector */
+    .sector-section {
+        padding-top: 32px;
+    }
+
     /* Database Management - Mobile Layout */
     .database-section {
         padding: 24px 22px;
