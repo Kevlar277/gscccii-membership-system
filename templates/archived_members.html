@@ -29,8 +29,9 @@
     <form method="GET" class="page-size-form">
         <input type="hidden" name="q" value="{{ q }}">
 
-        <label for="per_page">Records per page:</label>
+        <label for="per_page">Archived members per page:</label>
         <select name="per_page" id="per_page" onchange="this.form.submit()">
+            <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
             <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
             <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
             <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>

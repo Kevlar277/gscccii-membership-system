@@ -1,1 +1,47 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ app_name }}</title><link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}"></head><body>{% if current_user.is_authenticated %}<header><b>GSCCCII <small>Membership</small></b><nav><a href="{{url_for('dashboard')}}">Dashboard</a><a href="{{url_for('members')}}">Members</a>{% if current_user.role in ['admin','staff'] %}<a href="{{url_for('export')}}">Export</a>{% endif %}{% if current_user.role=='admin' %}<a href="{{url_for('users')}}">Users</a><a href="{{url_for('database')}}">Database</a><a href="{{url_for('audit')}}">Audit</a>{% endif %}</nav><form method="post" action="{{url_for('logout')}}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Sign out</button></form></header>{% endif %}<main>{% for c,m in get_flashed_messages(with_categories=true) %}<p class="flash {{c}}">{{m}}</p>{% endfor %}{% block content %}{% endblock %}</main></body></html>
+
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ app_name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<header>
+    <b>GSCCCII <small>Membership</small></b>
+
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('members') }}">Members</a>
+
+        {% if current_user.role in ['admin', 'staff'] %}
+            <a href="{{ url_for('export') }}">Export</a>
+        {% endif %}
+
+        {% if current_user.role == 'admin' %}
+            <a href="{{ url_for('users') }}">Users</a>
+            <a href="{{ url_for('database') }}">Database</a>
+            <a href="{{ url_for('audit') }}">Audit</a>
+        {% endif %}
+    </nav>
+
+    <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button>Sign out</button>
+    </form>
+</header>
+{% endif %}
+
+<main>
+    {% for c, m in get_flashed_messages(with_categories=true) %}
+        <p class="flash {{ c }}">{{ m }}</p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

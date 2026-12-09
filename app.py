@@ -3,10 +3,10 @@ from datetime import datetime, timezone
 import sqlite3, tempfile
 from dotenv import load_dotenv
 from functools import wraps
-from flask import Flask, app,render_template,request,redirect,url_for,flash,send_file,abort,after_this_request
+from flask import Flask, app, render_template, request, redirect, url_for, flash, send_file, abort, after_this_request, session
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from flask_login import LoginManager,UserMixin,login_user,logout_user,login_required,current_user
+from flask_login import LoginManager, UserMixin, login_user, logout_user, login_required, current_user
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy, query
 from flask_wtf.csrf import CSRFProtect
@@ -222,9 +222,17 @@ def create_app():
         flash("Invalid username or password.", "danger")
 
     return render_template("login.html")
- @app.post("/logout")
+ @app.route("/logout", methods=["POST"])
  @login_required
- def logout(): log("Logout"); db.session.commit(); logout_user(); return redirect(url_for("login"))
+ def logout():
+     log("Logout")
+     db.session.commit()
+
+     logout_user()
+     session.clear()
+
+     flash("You have been signed out.", "success")
+     return redirect(url_for("login"))
 
  @app.route("/dashboard")
  @login_required
@@ -291,10 +299,7 @@ def create_app():
      business_size = request.args.get("business_size", "")
 
      page = request.args.get("page", 1, type=int)
-     per_page = request.args.get("per_page", 20, type=int)
-
-     if per_page not in [20, 50, 100]:
-         per_page = 20
+     per_page = get_per_page("members")
 
      # Exclude archived records from the regular directory
      query = Member.query.filter_by(is_archived=False)
@@ -411,10 +416,7 @@ def create_app():
      q = request.args.get("q", "").strip()
 
      page = request.args.get("page", 1, type=int)
-     per_page = request.args.get("per_page", 20, type=int)
-
-     if per_page not in [20, 50, 100]:
-         per_page = 20
+     per_page = get_per_page("archived_members")
 
      # Retrieve only archived records
      query = Member.query.filter_by(is_archived=True)
@@ -505,10 +507,7 @@ def create_app():
              return redirect(url_for("users"))
 
      page = request.args.get("page", 1, type=int)
-     per_page = request.args.get("per_page", 20, type=int)
-
-     if per_page not in [20, 50, 100]:
-         per_page = 20
+     per_page = get_per_page("users")
 
      pagination = User.query.order_by(
          User.username
@@ -567,10 +566,7 @@ def create_app():
  @admin
  def audit():
      page = request.args.get("page", 1, type=int)
-     per_page = request.args.get("per_page", 20, type=int)
-
-     if per_page not in [20, 50, 100]:
-         per_page = 20
+     per_page = get_per_page("audit")
 
      pagination = AuditLog.query.order_by(
          AuditLog.created_at.desc()
@@ -651,6 +647,34 @@ def create_app():
          as_attachment=True,
          download_name="GSCCCII_Membership_Export.xlsx"
      )
+
+ def get_default_per_page():
+     user_agent = request.headers.get("User-Agent", "").lower()
+
+     mobile_keywords = ("mobile", "iphone", "ipod")
+
+     if any(keyword in user_agent for keyword in mobile_keywords):
+         return 10
+
+     return 20
+
+ def get_per_page(preference_key):
+    allowed_sizes = [10, 20, 50, 100]
+    session_key = f"per_page_{preference_key}"
+
+    if "per_page" in request.args:
+        per_page = request.args.get("per_page", type=int)
+
+        if per_page in allowed_sizes:
+            session[session_key] = per_page
+            return per_page
+
+    saved_per_page = session.get(session_key)
+
+    if saved_per_page in allowed_sizes:
+        return saved_per_page
+
+    return get_default_per_page()
 
  @app.errorhandler(403)
  def forbidden(e): return render_template("error.html",code=403,message="You do not have permission."),403
