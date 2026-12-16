@@ -9,9 +9,15 @@
 </head>
 <body>
 
-{% if current_user.is_authenticated %}
+{% if current_user.is_authenticated and request.endpoint != 'verify_email' %}
 <header>
-    <b>GSCCCII <small>Membership</small></b>
+    <div class="header-brand">
+        <img
+            src="{{ url_for('static', filename='images/gscccii-logo.png') }}"
+            alt="GSCCCII Logo"
+        >
+        <b>GSCCCII <small>Membership</small></b>
+    </div>
 
     <nav>
         <a href="{{ url_for('dashboard') }}">Dashboard</a>
@@ -28,10 +34,25 @@
         {% endif %}
     </nav>
 
-    <form method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button>Sign out</button>
-    </form>
+        <div class="user-info">
+            <span class="username">{{ current_user.username }}</span>
+            <span class="user-role">
+                ({{ current_user.role|capitalize }})
+            </span>
+        </div>
+
+        <div class="header-actions">
+
+        <form method="get" action="{{ url_for('change_password') }}">
+            <button type="submit">Change Password</button>
+        </form>
+
+        <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Sign out</button>
+        </form>
+
+    </div>
 </header>
 {% endif %}
 

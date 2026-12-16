@@ -16,6 +16,38 @@
     </a>
 </div>
 
+{% if not current_user.is_email_verified %}
+<section class="email-verification-notice">
+    <h2>Email address not verified</h2>
+
+    {% if current_user.email %}
+        <p>
+            Your registered email address is
+            <strong>{{ current_user.email }}</strong>.
+            Please verify it to enable password recovery.
+        </p>
+
+        <form method="post"
+              action="{{ url_for('resend_verification') }}">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <button type="submit">
+                Send verification email
+            </button>
+        </form>
+    {% else %}
+        <p>
+            Your account does not have an email address yet.
+            Please contact an administrator to add one.
+        </p>
+    {% endif %}
+</section>
+{% endif %}
+
 <div class="stats">
 
     <article>

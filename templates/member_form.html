@@ -76,9 +76,10 @@
 
         <select name="membership_status">
 
-            {% for s in ['Active', 'Inactive', 'On Leave', 'Withdrawn', 'Non-Renewal', 'Archived'] %}
+            {% for s in ['Active', 'On Leave', 'Withdrawn', 'Non-Renewal'] %}
 
                 <option
+                    value="{{ s }}"
                     {% if member and member.membership_status == s %}
                         selected
                     {% elif not member and s == 'Active' %}

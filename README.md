@@ -30,7 +30,7 @@ Copy-Item .env.example .env
 flask --app app create-admin
 flask --app app run --debug
 ```
-Then open `http://127.0.0.1:5000`. Create a strong, unique administrator password (12+ characters). No default account is included.
+Then open `http://127.0.0.1:5000`. Create a strong, unique administrator password (15–128 characters). No default account is included.
 
 ## Roles
 | Capability | Administrator | Staff | Viewer |

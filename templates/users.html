@@ -3,7 +3,10 @@
 
 {% block content %}
 
-<h1>User accounts</h1>
+<div class="page-heading">
+    <h1>User accounts</h1>
+</div>
+
 <p class="muted">Assign the minimum access level each Secretariat user needs.</p>
 
 <section>
@@ -23,10 +26,40 @@
         </label>
 
         <label>
-            Password (12+ characters)
-            <input type="password" name="password" minlength="12"
-                   required autocomplete="new-password">
+            Email address
+            <input
+                type="email"
+                name="email"
+                maxlength="254"
+                autocomplete="email"
+                placeholder="user@example.com"
+            >
         </label>
+
+        <label>
+    Password (15-128 characters)
+
+    <div class="password-field">
+        <input
+            type="password"
+            id="create-account-password"
+            name="password"
+            minlength="15"
+            maxlength="128"
+            required
+            autocomplete="new-password"
+        >
+
+        <button
+            type="button"
+            class="password-toggle"
+            onclick="toggleCreatePassword()"
+            aria-label="Show password"
+        >
+            Show
+        </button>
+    </div>
+</label>
 
         <label>
             Role
@@ -67,6 +100,7 @@
                 <tr>
                     <th>Name</th>
                     <th>Username</th>
+                    <th>Email</th>
                     <th>Access level</th>
                     <th>Account status</th>
                     <th>Actions</th>
@@ -87,6 +121,17 @@
 
                     <td data-label="Username">
                         {{ u.username }}
+                    </td>
+
+                    <td data-label="Email">
+                        <input
+                            type="email"
+                            name="email"
+                            value="{{ u.email or '' }}"
+                            maxlength="254"
+                            placeholder="Not provided"
+                            form="update-user-{{ u.id }}"
+                        >
                     </td>
 
                     <td data-label="Access level">
@@ -122,9 +167,39 @@
                     </td>
 
                     <td data-label="Actions">
-                        <button type="submit" form="update-user-{{ u.id }}">
-                            Save
-                        </button>
+
+                        <div class="account-actions">
+
+                            <button type="submit" form="update-user-{{ u.id }}">
+                                Save
+                            </button>
+
+                            {% if u.id != current_user.id %}
+                                <a
+                                    href="{{ url_for('admin_reset_password', uid=u.id) }}"
+                                    class="button-secondary"
+                                >
+                                    Reset Password
+                                </a>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('delete_user', uid=u.id) }}"
+                                    onsubmit="return confirm('Are you sure you want to permanently delete the account for {{ u.username }}? This action cannot be undone.');"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
+
+                                    <button type="submit" class="button-danger">
+                                        Delete
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+
                     </td>
                 </tr>
                 {% endfor %}
@@ -164,5 +239,24 @@
     </nav>
     {% endif %}
 </section>
+
+<script>
+    function toggleCreatePassword() {
+        const passwordInput = document.getElementById("create-account-password");
+        const toggleButton = document.querySelector(
+            ".create-account-form .password-toggle"
+        );
+
+        const isPassword = passwordInput.type === "password";
+
+        passwordInput.type = isPassword ? "text" : "password";
+        toggleButton.textContent = isPassword ? "Hide" : "Show";
+
+        toggleButton.setAttribute(
+            "aria-label",
+            isPassword ? "Hide password" : "Show password"
+        );
+    }
+</script>
 
 {% endblock %}

@@ -53,3 +53,11 @@ verify_sqlite_neon.py
 
 # Render database backup
 render_database_backup.txt
+
+# Personal database backup and recovery utilities
+backup_postgres.py
+cleanup_backups.py
+restore_test.py
+
+# Personal upgrade and installation notes
+UPGRADE_NOTES.txt

@@ -1,5 +1,7 @@
 import os, io
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+import hashlib
+import secrets
 import sqlite3, tempfile
 from dotenv import load_dotenv
 from functools import wraps
@@ -26,11 +28,42 @@ limiter = Limiter(
     key_func=get_remote_address
 )
 
-class User(UserMixin,db.Model):
- __tablename__="users"
- id=db.Column(db.Integer,primary_key=True); username=db.Column(db.String(80),unique=True,nullable=False); password_hash=db.Column(db.String(255),nullable=False); full_name=db.Column(db.String(160),nullable=False); role=db.Column(db.String(20),default="staff",nullable=False); is_active=db.Column(db.Boolean,default=True,nullable=False); created_at=db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
- def set_password(self,p): self.password_hash=generate_password_hash(p)
- def check_password(self,p): return check_password_hash(self.password_hash,p)
+class User(UserMixin, db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(80), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    full_name = db.Column(db.String(160), nullable=False)
+
+    email = db.Column(db.String(254), unique=True, nullable=True)
+    is_email_verified = db.Column(db.Boolean, default=False, nullable=False)
+
+    role = db.Column(db.String(20), default="staff", nullable=False)
+    is_active = db.Column(db.Boolean, default=True, nullable=False)
+
+    must_change_password = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False
+    )
+
+    session_version = db.Column(
+        db.Integer,
+        default=1,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
+    )
+
+    def set_password(self, p):
+        self.password_hash = generate_password_hash(p)
+
+    def check_password(self, p):
+        return check_password_hash(self.password_hash, p)
 
 class Member(db.Model):
     __tablename__ = "members"
@@ -84,11 +117,288 @@ class Member(db.Model):
         onupdate=datetime.utcnow
     )
 
+class EmailVerificationToken(db.Model):
+    __tablename__ = "email_verification_tokens"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    email = db.Column(db.String(254), nullable=False)
+
+    token_hash = db.Column(
+        db.String(64),
+        unique=True,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        nullable=False
+    )
+
+    expires_at = db.Column(db.DateTime, nullable=False)
+
+    used_at = db.Column(db.DateTime, nullable=True)
+
+def generate_email_verification_token(user):
+     # Invalidate previous unused verification tokens.
+     EmailVerificationToken.query.filter_by(
+         user_id=user.id,
+         used_at=None
+     ).delete(synchronize_session=False)
+
+     # Generate a cryptographically secure random token.
+     raw_token = secrets.token_urlsafe(32)
+
+     # Store only its SHA-256 hash.
+     token_hash = hashlib.sha256(
+         raw_token.encode("utf-8")
+     ).hexdigest()
+
+     now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+     verification = EmailVerificationToken(
+         user_id=user.id,
+         email=user.email,
+         token_hash=token_hash,
+         created_at=now,
+         expires_at=now + timedelta(minutes=30)
+     )
+
+     db.session.add(verification)
+     db.session.commit()
+
+     return raw_token
+
+def verify_email_token(raw_token):
+     if not raw_token:
+         return False
+
+     token_hash = hashlib.sha256(
+         raw_token.encode("utf-8")
+     ).hexdigest()
+
+     now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+     verification = EmailVerificationToken.query.filter_by(
+         token_hash=token_hash,
+         used_at=None
+     ).first()
+
+     if not verification:
+         return False
+
+     if verification.expires_at <= now:
+         return False
+
+     user = db.session.get(User, verification.user_id)
+
+     if not user or not user.is_active:
+         return False
+
+     # Ensure the email has not changed since token creation.
+     if user.email != verification.email:
+         return False
+
+     result = EmailVerificationToken.query.filter(
+         EmailVerificationToken.id == verification.id,
+         EmailVerificationToken.used_at.is_(None),
+         EmailVerificationToken.expires_at > now
+     ).update(
+         {"used_at": now},
+         synchronize_session=False
+     )
+
+     if result != 1:
+         return False
+
+     user.is_email_verified = True
+
+     db.session.commit()
+
+     return True
+
+def generate_password_reset_token(user):
+    # Invalidate previous unused reset tokens for this user.
+    PasswordResetToken.query.filter_by(
+        user_id=user.id,
+        used_at=None
+    ).delete(synchronize_session=False)
+
+    raw_token = secrets.token_urlsafe(32)
+
+    token_hash = hashlib.sha256(
+        raw_token.encode("utf-8")
+    ).hexdigest()
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    reset_token = PasswordResetToken(
+        user_id=user.id,
+        token_hash=token_hash,
+        created_at=now,
+        expires_at=now + timedelta(minutes=30)
+    )
+
+    db.session.add(reset_token)
+    db.session.commit()
+
+    return raw_token
+
+def verify_password_reset_token(raw_token):
+    if not raw_token:
+        return None
+
+    token_hash = hashlib.sha256(
+        raw_token.encode("utf-8")
+    ).hexdigest()
+
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    reset_token = PasswordResetToken.query.filter_by(
+        token_hash=token_hash,
+        used_at=None
+    ).first()
+
+    if not reset_token:
+        return None
+
+    if reset_token.expires_at <= now:
+        return None
+
+    user = db.session.get(User, reset_token.user_id)
+
+    if not user or not user.is_active:
+        return None
+
+    if not user.email or not user.is_email_verified:
+        return None
+
+    return reset_token
+
+def send_email(recipient, subject, body):
+    import smtplib
+    from email.message import EmailMessage
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = app.config["MAIL_DEFAULT_SENDER"]
+    msg["To"] = recipient
+    msg.set_content(body)
+
+    try:
+        with smtplib.SMTP(
+            app.config["MAIL_SERVER"],
+            app.config["MAIL_PORT"],
+            timeout=20
+        ) as server:
+            server.ehlo()
+
+            if app.config["MAIL_USE_TLS"]:
+                server.starttls()
+                server.ehlo()
+
+            server.login(
+                app.config["MAIL_USERNAME"],
+                app.config["MAIL_PASSWORD"]
+            )
+
+            server.send_message(msg)
+
+        return True
+
+    except Exception:
+        app.logger.exception("Email delivery failed.")
+        return False
+
+def send_password_change_notification(user):
+    if not user.email or not user.is_email_verified:
+        return False
+
+    body = (
+        f"Hello {user.full_name},\n\n"
+        "This is a security notification that the password "
+        "for your GSCCCII Membership System account was changed.\n\n"
+        "If you made this change, no further action is needed.\n\n"
+        "If you did not authorize this change, please contact "
+        "the GSCCCII Secretariat immediately.\n\n"
+        "For your security, this email does not contain your password."
+    )
+
+    sent = send_email(
+        user.email,
+        "Password Changed - GSCCCII Membership System",
+        body
+    )
+
+    if not sent:
+        app.logger.error(
+            "Password change notification could not be sent for user ID %s.",
+            user.id
+        )
+
+    return sent
+
+class PasswordResetToken(db.Model):
+    __tablename__ = "password_reset_tokens"
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    user_id = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False
+    )
+
+    token_hash = db.Column(
+        db.String(64),
+        unique=True,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        nullable=False
+    )
+
+    expires_at = db.Column(db.DateTime, nullable=False)
+
+    used_at = db.Column(db.DateTime, nullable=True)
+
+def invalidate_password_reset_tokens(user_id):
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    PasswordResetToken.query.filter_by(
+        user_id=user_id,
+        used_at=None
+    ).update(
+        {"used_at": now},
+        synchronize_session=False
+    )
+
 class AuditLog(db.Model):
  __tablename__="audit_logs"
  id=db.Column(db.Integer,primary_key=True); user_id=db.Column(db.Integer,db.ForeignKey("users.id",ondelete="SET NULL")); action=db.Column(db.String(80),nullable=False); record_type=db.Column(db.String(80)); record_id=db.Column(db.Integer); details=db.Column(db.Text); created_at=db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
+
 @lm.user_loader
-def load_user(uid): return db.session.get(User,int(uid))
+def load_user(uid):
+    user = db.session.get(User, int(uid))
+
+    if not user or not user.is_active:
+        return None
+
+    if session.get("session_version") != user.session_version:
+        return None
+
+    return user
+
 def staff_or_admin(fn):
  @wraps(fn)
  @login_required
@@ -104,6 +414,16 @@ def admin(fn):
   if current_user.role!="admin": abort(403)
   return fn(*a,**k)
  return w
+
+def validate_password(password):
+    if len(password) < 15:
+        return "Password must contain at least 15 characters."
+
+    if len(password) > 128:
+        return "Password must not exceed 128 characters."
+
+    return None
+
 def log(action,typ=None,rid=None,details=None): db.session.add(AuditLog(user_id=current_user.id if current_user.is_authenticated else None,action=action,record_type=typ,record_id=rid,details=details))
 def create_app():
  app = Flask(__name__, instance_relative_config=True)
@@ -113,6 +433,13 @@ def create_app():
  app_env = os.getenv("APP_ENV", "development")
  secret_key = os.getenv("SECRET_KEY")
  ratelimit_storage_uri = os.getenv("RATELIMIT_STORAGE_URI")
+
+ mail_server = os.getenv("MAIL_SERVER", "smtp.gmail.com")
+ mail_port = int(os.getenv("MAIL_PORT", "587"))
+ mail_use_tls = os.getenv("MAIL_USE_TLS", "True").lower() == "true"
+ mail_username = os.getenv("MAIL_USERNAME")
+ mail_password = os.getenv("MAIL_PASSWORD")
+ mail_default_sender = os.getenv("MAIL_DEFAULT_SENDER")
 
  database_url = os.getenv("DATABASE_URL")
 
@@ -168,6 +495,13 @@ def create_app():
   SQLALCHEMY_TRACK_MODIFICATIONS=False,
   MAX_CONTENT_LENGTH=16 * 1024 * 1024,
 
+  MAIL_SERVER=mail_server,
+  MAIL_PORT=mail_port,
+  MAIL_USE_TLS=mail_use_tls,
+  MAIL_USERNAME=mail_username,
+  MAIL_PASSWORD=mail_password,
+  MAIL_DEFAULT_SENDER=mail_default_sender,
+
   RATELIMIT_STORAGE_URI=ratelimit_storage_uri,
 
   SESSION_COOKIE_HTTPONLY=True,
@@ -199,8 +533,27 @@ def create_app():
 
  @app.context_processor
  def globals(): return {"app_name":"GSCCCII Membership Management System"}
+
  @app.route("/")
  def root(): return redirect(url_for("dashboard") if current_user.is_authenticated else url_for("login"))
+
+ @app.before_request
+ def enforce_password_change():
+     if (
+         current_user.is_authenticated
+         and current_user.must_change_password
+         and request.endpoint not in (
+             "change_password",
+             "logout",
+             "static",
+         )
+     ):
+         flash(
+             "You must change your temporary password before accessing the platform.",
+             "warning"
+         )
+         return redirect(url_for("change_password"))
+
  @app.route("/login", methods=["GET", "POST"])
  @limiter.limit("5 per minute", methods=["POST"])
  def login():
@@ -214,14 +567,33 @@ def create_app():
             and u.is_active
             and u.check_password(request.form.get("password", ""))
         ):
+            session.clear()
             login_user(u)
+            session["session_version"] = u.session_version
+
             log("Login")
             db.session.commit()
+
+            if u.must_change_password:
+                flash(
+                    "Your administrator has reset your password. Please change your temporary password before continuing.",
+                    "warning"
+                )
+                return redirect(url_for("change_password"))
+
             return redirect(url_for("dashboard"))
+
+        log(
+            "Failed Login",
+            typ="User",
+            details=f"Failed login attempt for username: {request.form.get('username', '').strip()}"
+        )
+        db.session.commit()
 
         flash("Invalid username or password.", "danger")
 
     return render_template("login.html")
+
  @app.route("/logout", methods=["POST"])
  @login_required
  def logout():
@@ -233,6 +605,270 @@ def create_app():
 
      flash("You have been signed out.", "success")
      return redirect(url_for("login"))
+
+ @app.route("/verify-email/<token>", methods=["GET", "POST"])
+ def verify_email(token):
+     if request.method == "POST":
+         if verify_email_token(token):
+             flash(
+                 "Your email address has been successfully verified.",
+                 "success"
+             )
+         else:
+             flash(
+                 "This verification link is invalid, expired, or already used.",
+                 "danger"
+             )
+         if current_user.is_authenticated:
+            return redirect(url_for("dashboard"))
+
+         return redirect(url_for("login"))
+
+     return render_template("verify_email.html", token=token)
+
+ @app.route("/resend-verification", methods=["POST"])
+ @login_required
+ @limiter.limit("3 per hour")
+ def resend_verification():
+     if not current_user.email:
+         flash(
+             "Please add an email address to your account first.",
+             "danger"
+         )
+         return redirect(url_for("dashboard"))
+
+     if current_user.is_email_verified:
+         flash(
+             "Your email address is already verified.",
+             "info"
+         )
+         return redirect(url_for("dashboard"))
+
+     token = generate_email_verification_token(current_user)
+
+     verification_url = url_for(
+         "verify_email",
+         token=token,
+         _external=True
+     )
+
+     body = (
+         f"Hello {current_user.full_name},\n\n"
+         "Please verify your email address for the "
+         "GSCCCII Membership System by opening this link:\n\n"
+         f"{verification_url}\n\n"
+         "This link expires in 30 minutes and can only be used once.\n\n"
+         "If you did not request this email, you can ignore it."
+     )
+
+     sent = send_email(
+         current_user.email,
+         "Verify Your Email - GSCCCII Membership System",
+         body
+     )
+
+     if sent:
+         flash(
+             "A verification email has been sent to your registered address.",
+             "success"
+         )
+     else:
+         flash(
+             "We could not send the verification email. Please try again later.",
+             "danger"
+         )
+
+     return redirect(url_for("dashboard"))
+
+ @app.route("/forgot-password", methods=["GET", "POST"])
+ @limiter.limit("5 per hour", methods=["POST"])
+ def forgot_password():
+     if request.method == "POST":
+         email = request.form.get("email", "").strip().lower()
+
+         user = User.query.filter(
+             db.func.lower(User.email) == email,
+             User.is_active.is_(True),
+             User.is_email_verified.is_(True)
+         ).first()
+
+         if user:
+             token = generate_password_reset_token(user)
+
+             reset_url = url_for(
+                 "reset_password",
+                 token=token,
+                 _external=True
+             )
+
+             body = (
+                 f"Hello {user.full_name},\n\n"
+                 "We received a request to reset your password "
+                 "for the GSCCCII Membership System.\n\n"
+                 "Open the link below to choose a new password:\n\n"
+                 f"{reset_url}\n\n"
+                 "This link expires in 30 minutes and can only be used once.\n\n"
+                 "If you did not request a password reset, "
+                 "you can ignore this email."
+             )
+
+             sent = send_email(
+                 user.email,
+                 "Password Reset - GSCCCII Membership System",
+                 body
+             )
+
+             if not sent:
+                 app.logger.error(
+                     "Password reset email could not be sent."
+                 )
+
+         flash(
+             "If an active account has a verified email address "
+             "matching the one entered, a password reset link "
+             "will be sent.",
+             "info"
+         )
+
+         return redirect(url_for("login"))
+
+     return render_template("forgot_password.html")
+
+ @app.route("/reset-password/<token>", methods=["GET", "POST"])
+ @limiter.limit("10 per hour", methods=["POST"])
+ def reset_password(token):
+     reset_token = verify_password_reset_token(token)
+
+     if not reset_token:
+         flash(
+             "This password reset link is invalid, expired, "
+             "or already used.",
+             "danger"
+         )
+         return redirect(url_for("forgot_password"))
+
+     user = db.session.get(User, reset_token.user_id)
+
+     if not user or not user.is_active:
+         flash(
+             "This password reset link is no longer valid.",
+             "danger"
+         )
+         return redirect(url_for("forgot_password"))
+
+     if request.method == "POST":
+         password = request.form.get("password", "")
+         confirm_password = request.form.get("confirm_password", "")
+
+         password_error = validate_password(password)
+
+         if password_error:
+             flash(password_error, "danger")
+
+         elif password != confirm_password:
+             flash(
+                 "The passwords do not match.",
+                 "danger"
+             )
+
+         elif user.check_password(password):
+             flash(
+                 "Your new password must be different from your current password.",
+                 "danger"
+             )
+
+         else:
+             now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+             consumed = PasswordResetToken.query.filter(
+                 PasswordResetToken.id == reset_token.id,
+                 PasswordResetToken.used_at.is_(None),
+                 PasswordResetToken.expires_at > now
+             ).update(
+                 {"used_at": now},
+                 synchronize_session=False
+             )
+
+             if consumed != 1:
+                 db.session.rollback()
+                 flash(
+                     "This password reset link is invalid, expired, or already used.",
+                     "danger"
+                 )
+                 return redirect(url_for("forgot_password"))
+
+             user.set_password(password)
+             user.session_version += 1
+
+             # Invalidate all other outstanding reset tokens.
+             invalidate_password_reset_tokens(user.id)
+
+             log(
+                 "Reset password",
+                 "User",
+                 user.id,
+                 f"Password reset completed for username: {user.username}"
+             )
+
+             db.session.commit()
+
+             send_password_change_notification(user)
+
+             flash(
+                 "Your password has been reset successfully. "
+                 "You can now sign in using your new password.",
+                 "success"
+             )
+
+             return redirect(url_for("login"))
+
+     return render_template("email_reset_password.html")
+
+ @app.route("/change-password", methods=["GET", "POST"])
+ @login_required
+ @limiter.limit("5 per minute", methods=["POST"])
+ def change_password():
+     if request.method == "POST":
+         current_password = request.form.get("current_password", "")
+         new_password = request.form.get("new_password", "")
+         confirm_password = request.form.get("confirm_password", "")
+
+         if not current_user.check_password(current_password):
+             flash("Your current password is incorrect.", "danger")
+             return redirect(url_for("change_password"))
+
+         password_error = validate_password(new_password)
+
+         if password_error:
+             flash(password_error, "danger")
+             return redirect(url_for("change_password"))
+
+         if new_password != confirm_password:
+             flash("The new passwords do not match.", "danger")
+             return redirect(url_for("change_password"))
+
+         if current_user.check_password(new_password):
+             flash("Your new password must be different from your current password.", "danger")
+             return redirect(url_for("change_password"))
+
+         current_user.set_password(new_password)
+         current_user.must_change_password = False
+         current_user.session_version += 1
+
+         invalidate_password_reset_tokens(current_user.id)
+
+         log("Change Password")
+         db.session.commit()
+
+         send_password_change_notification(current_user)
+
+         logout_user()
+         session.clear()
+
+         flash("Your password has been changed successfully. Please sign in again.", "success")
+         return redirect(url_for("login"))
+
+     return render_template("change_password.html")
 
  @app.route("/dashboard")
  @login_required
@@ -476,21 +1112,35 @@ def create_app():
          username = request.form.get("username", "").strip()
          password = request.form.get("password", "")
          name = request.form.get("full_name", "").strip()
+         email = request.form.get("email", "").strip().lower()
          role = request.form.get("role", "staff")
 
-         if not username or not name or len(password) < 12 or role not in ("admin", "staff", "viewer"):
+         password_error = validate_password(password)
+
+         if not username or not name or password_error or role not in ("admin", "staff", "viewer"):
              flash(
-                 "Provide valid details and a password of at least 12 characters.",
+                 password_error or "Please provide valid account details.",
                  "danger"
              )
 
+         elif email and (
+             email.count("@") != 1
+             or " " in email
+             or "." not in email.split("@")[-1]
+         ):
+             flash("Please provide a valid email address.", "danger")
+
          elif User.query.filter_by(username=username).first():
              flash("Username already exists.", "danger")
+
+         elif email and User.query.filter_by(email=email).first():
+             flash("Email address is already in use.", "danger")
 
          else:
              u = User(
                  username=username,
                  full_name=name,
+                 email=email or None,
                  role=role
              )
              u.set_password(password)
@@ -527,16 +1177,176 @@ def create_app():
  @app.post("/users/<int:uid>/update")
  @admin
  def update_user(uid):
-  u=db.get_or_404(User,uid); role=request.form.get("role",u.role); active=request.form.get("is_active")=="1"
-  if role not in ("admin","staff","viewer"):
-   flash("Invalid role selected.","danger")
-  elif u.id==current_user.id and (not active or role!="admin"):
-   flash("You cannot deactivate or demote your own administrator account.","danger")
-  elif u.role=="admin" and (not active or role!="admin") and User.query.filter_by(role="admin",is_active=True).count()<=1:
-   flash("At least one active administrator must remain.","danger")
-  else:
-   old=f"role={u.role}, active={u.is_active}"; u.role=role; u.is_active=active; log("Update user","User",u.id,f"{u.username}: {old} -> role={role}, active={active}"); db.session.commit(); flash("User account updated.","success")
-  return redirect(url_for("users"))
+     u = db.get_or_404(User, uid)
+
+     role = request.form.get("role", u.role)
+     active = request.form.get("is_active") == "1"
+     email = request.form.get("email", "").strip().lower()
+
+     if role not in ("admin", "staff", "viewer"):
+         flash("Invalid role selected.", "danger")
+
+     elif email and (
+         email.count("@") != 1
+         or " " in email
+         or "." not in email.split("@")[-1]
+     ):
+         flash("Please provide a valid email address.", "danger")
+
+     elif email and User.query.filter(
+         User.email == email,
+         User.id != u.id
+     ).first():
+         flash("Email address is already in use.", "danger")
+
+     elif u.id == current_user.id and (not active or role != "admin"):
+         flash(
+             "You cannot deactivate or demote your own administrator account.",
+             "danger"
+         )
+
+     elif (
+         u.role == "admin"
+         and (not active or role != "admin")
+         and User.query.filter_by(role="admin", is_active=True).count() <= 1
+     ):
+         flash("At least one active administrator must remain.", "danger")
+
+     else:
+         old = f"role={u.role}, active={u.is_active}, email={u.email}"
+
+         if email != u.email:
+             u.email = email or None
+             u.is_email_verified = False
+
+             now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+             # Invalidate outstanding email verification tokens.
+             EmailVerificationToken.query.filter(
+                 EmailVerificationToken.user_id == u.id,
+                 EmailVerificationToken.used_at.is_(None)
+             ).update(
+                 {"used_at": now},
+                 synchronize_session=False
+             )
+
+             # Invalidate outstanding password reset tokens.
+             invalidate_password_reset_tokens(u.id)
+
+         if u.role != role or u.is_active != active:
+             u.session_version += 1
+
+         u.role = role
+         u.is_active = active
+
+         log(
+             "Update user",
+             "User",
+             u.id,
+             f"{u.username}: {old} -> role={role}, active={active}, email={u.email}"
+         )
+
+         db.session.commit()
+         flash("User account updated.", "success")
+
+     return redirect(url_for("users"))
+
+ @app.post("/users/<int:uid>/delete")
+ @admin
+ def delete_user(uid):
+     u = db.get_or_404(User, uid)
+
+     if u.id == current_user.id:
+         flash("You cannot delete your own administrator account.", "danger")
+
+     elif (
+         u.role == "admin"
+         and u.is_active
+         and User.query.filter_by(
+             role="admin",
+             is_active=True
+         ).count() <= 1
+     ):
+         flash("You cannot delete the last active administrator account.", "danger")
+
+     else:
+         username = u.username
+         full_name = u.full_name
+
+         log(
+             "Delete user",
+             "User",
+             u.id,
+             f"Deleted account: {username} ({full_name})"
+         )
+
+         db.session.delete(u)
+         db.session.commit()
+
+         flash(
+             f"User account '{username}' was permanently deleted.",
+             "success"
+         )
+
+     return redirect(url_for("users"))
+
+ @app.route("/users/<int:uid>/reset-password", methods=["GET", "POST"])
+ @admin
+ def admin_reset_password(uid):
+     u = db.get_or_404(User, uid)
+
+     if u.id == current_user.id:
+         flash(
+             "Use the Change Password page to update your own password.",
+             "danger"
+         )
+         return redirect(url_for("users"))
+
+     if request.method == "POST":
+         password = request.form.get("password", "")
+         confirm_password = request.form.get("confirm_password", "")
+
+         password_error = validate_password(password)
+
+         if password_error:
+             flash(password_error, "danger")
+
+         elif password != confirm_password:
+             flash("The passwords do not match.", "danger")
+
+         elif u.check_password(password):
+             flash(
+                 "The new password must be different from the user's current password.",
+                 "danger"
+             )
+
+         else:
+             u.set_password(password)
+             u.must_change_password = True
+             u.session_version += 1
+
+             invalidate_password_reset_tokens(u.id)
+
+             log(
+                 "Reset user password",
+                 "User",
+                 u.id,
+                 f"Password reset for username: {u.username}"
+             )
+
+             db.session.commit()
+
+             send_password_change_notification(u)
+
+             flash(
+                 f"Password reset successfully for {u.username}.",
+                 "success"
+             )
+
+             return redirect(url_for("users"))
+
+     return render_template("admin_reset_password.html", user=u)
+
  @app.route("/database")
  @admin
  def database():
@@ -561,7 +1371,7 @@ def create_app():
    return send_file(tmp.name,as_attachment=True,download_name=f"gscccii_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db",mimetype="application/octet-stream")
   finally:
    source.close()
- 
+
  @app.route("/audit")
  @admin
  def audit():
@@ -687,8 +1497,14 @@ app=create_app()
 @app.cli.command("create-admin")
 def create_admin():
  import getpass
- username=input("Username: ").strip(); name=input("Full name: ").strip(); password=getpass.getpass("Password (12+ chars): ")
- if len(password)<12: raise SystemExit("Password must be at least 12 characters")
+ username=input("Username: ").strip(); name=input("Full name: ").strip();
+
+ password = getpass.getpass("Password (15-128 chars): ")
+ password_error = validate_password(password)
+
+ if password_error:
+    raise SystemExit(password_error)
+
  with app.app_context():
   if User.query.filter_by(username=username).first(): raise SystemExit("Username exists")
   u=User(username=username,full_name=name,role="admin"); u.set_password(password); db.session.add(u); db.session.commit(); print("Administrator created.")

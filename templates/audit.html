@@ -2,9 +2,12 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>Audit log</h1>
 
-<div class="table-summary">
+<div class="page-heading">
+     <h1>Audit log</h1>
+</div>
+
+<div class="table-summary audit-table-summary">
     <p>
         Showing {{ pagination.first }}–{{ pagination.last }}
         of {{ pagination.total }} audit logs
@@ -40,7 +43,11 @@
             </td>
 
             <td data-label="User">
-                {{ l.user_id }}
+                {% if l.user_id is none %}
+                    Unauthenticated
+                {% else %}
+                    User #{{ l.user_id }}
+                {% endif %}
             </td>
 
             <td data-label="Action">
@@ -48,7 +55,11 @@
             </td>
 
             <td data-label="Record">
-                {{ l.record_type }} #{{ l.record_id }}
+                {% if l.record_type and l.record_id is not none %}
+                    {{ l.record_type }} #{{ l.record_id }}
+                {% else %}
+                    —
+                {% endif %}
             </td>
 
             <td data-label="Details">
