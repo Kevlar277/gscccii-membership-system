@@ -61,3 +61,6 @@ restore_test.py
 
 # Personal upgrade and installation notes
 UPGRADE_NOTES.txt
+
+# Google Apps Script backup
+apps_script_backup.txt
