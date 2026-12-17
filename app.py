@@ -851,6 +851,9 @@ def create_app():
              flash("Your new password must be different from your current password.", "danger")
              return redirect(url_for("change_password"))
 
+         # Determine whether this is a forced password change.
+         is_forced_change = current_user.must_change_password
+
          current_user.set_password(new_password)
          current_user.must_change_password = False
          current_user.session_version += 1
@@ -862,6 +865,17 @@ def create_app():
 
          send_password_change_notification(current_user)
 
+         if is_forced_change:
+             # Keep the current session active.
+             session["session_version"] = current_user.session_version
+
+             flash(
+                 "Your password has been updated successfully. Welcome to the GSCCCII Membership System!",
+                 "success"
+             )
+             return redirect(url_for("dashboard"))
+
+         # Regular password change: require sign-in again.
          logout_user()
          session.clear()
 
