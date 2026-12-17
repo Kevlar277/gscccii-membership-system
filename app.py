@@ -484,13 +484,6 @@ def create_app():
  secret_key = os.getenv("SECRET_KEY")
  ratelimit_storage_uri = os.getenv("RATELIMIT_STORAGE_URI")
 
- mail_server = os.getenv("MAIL_SERVER", "smtp.gmail.com")
- mail_port = int(os.getenv("MAIL_PORT", "587"))
- mail_use_tls = os.getenv("MAIL_USE_TLS", "True").lower() == "true"
- mail_username = os.getenv("MAIL_USERNAME")
- mail_password = os.getenv("MAIL_PASSWORD")
- mail_default_sender = os.getenv("MAIL_DEFAULT_SENDER")
-
  database_url = os.getenv("DATABASE_URL")
 
  if app_env == "production":
@@ -544,13 +537,6 @@ def create_app():
   SQLALCHEMY_DATABASE_URI=database_url,
   SQLALCHEMY_TRACK_MODIFICATIONS=False,
   MAX_CONTENT_LENGTH=16 * 1024 * 1024,
-
-  MAIL_SERVER=mail_server,
-  MAIL_PORT=mail_port,
-  MAIL_USE_TLS=mail_use_tls,
-  MAIL_USERNAME=mail_username,
-  MAIL_PASSWORD=mail_password,
-  MAIL_DEFAULT_SENDER=mail_default_sender,
 
   RATELIMIT_STORAGE_URI=ratelimit_storage_uri,
 
@@ -1553,11 +1539,22 @@ def create_app():
  @app.errorhandler(403)
  def forbidden(e): return render_template("error.html",code=403,message="You do not have permission."),403
  return app
+
 def save_form(m):
  fields=["registered_business_name","business_sector","sub_sector","business_address","industry_type","organization_type","year_joined","registration_no","business_size","workforce_classification","official_representatives","representative_gender","position","telephone","fax","cellphone","email","alternate_representative","remarks"]
  for f in fields: setattr(m,f,request.form.get(f,"").strip() or None)
  m.membership_status=request.form.get("membership_status","Active")
-app=create_app()
+
+app = create_app()
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+
+    return response
+
 @app.cli.command("create-admin")
 def create_admin():
  import getpass
