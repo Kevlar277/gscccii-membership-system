@@ -283,35 +283,85 @@ def verify_password_reset_token(raw_token):
     return reset_token
 
 def send_email(recipient, subject, body):
-    import smtplib
-    from email.message import EmailMessage
+    import json
+    import urllib.request
+    import urllib.error
+    from urllib.parse import urlparse
 
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = app.config["MAIL_DEFAULT_SENDER"]
-    msg["To"] = recipient
-    msg.set_content(body)
+    email_api_url = os.getenv("EMAIL_API_URL", "").strip()
+    email_api_secret = os.getenv("EMAIL_API_SECRET", "")
+
+    if not email_api_url or not email_api_secret:
+        app.logger.error("Email API configuration is missing.")
+        return False
+
+    payload = {
+        "secret": email_api_secret,
+        "to": recipient,
+        "subject": subject,
+        "body": body
+    }
+
+    data = json.dumps(payload).encode("utf-8")
+
+    request = urllib.request.Request(
+        email_api_url,
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+
+    class NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    opener = urllib.request.build_opener(NoRedirectHandler())
 
     try:
-        with smtplib.SMTP(
-            app.config["MAIL_SERVER"],
-            app.config["MAIL_PORT"],
-            timeout=20
-        ) as server:
-            server.ehlo()
+        try:
+            with opener.open(request, timeout=20) as response:
+                response_body = response.read().decode("utf-8")
 
-            if app.config["MAIL_USE_TLS"]:
-                server.starttls()
-                server.ehlo()
+        except urllib.error.HTTPError as error:
+            if error.code != 302:
+                app.logger.error(
+                    "Email API returned HTTP %s.",
+                    error.code
+                )
+                return False
 
-            server.login(
-                app.config["MAIL_USERNAME"],
-                app.config["MAIL_PASSWORD"]
-            )
+            location = error.headers.get("Location")
 
-            server.send_message(msg)
+            if not location:
+                app.logger.error(
+                    "Email API redirect did not contain a location."
+                )
+                return False
 
-        return True
+            parsed = urlparse(location)
+
+            if (
+                parsed.scheme != "https"
+                or parsed.hostname != "script.googleusercontent.com"
+                or not parsed.path.startswith("/macros/echo")
+            ):
+                app.logger.error(
+                    "Email API returned an unexpected redirect."
+                )
+                return False
+
+            with urllib.request.urlopen(location, timeout=20) as response:
+                response_body = response.read().decode("utf-8")
+
+        result = json.loads(response_body)
+
+        if result.get("success") is True:
+            return True
+
+        app.logger.error(
+            "Email API reported unsuccessful delivery."
+        )
+        return False
 
     except Exception:
         app.logger.exception("Email delivery failed.")
