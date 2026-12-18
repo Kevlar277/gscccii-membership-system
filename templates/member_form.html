@@ -60,8 +60,14 @@
             {% else %}
 
                 <input
+                    type="text"
                     name="{{ f }}"
                     value="{{ (member|attr(f) or '') if member else '' }}"
+                    maxlength="{% if f == 'registered_business_name' %}500{% elif f == 'business_address' or f == 'remarks' %}2000{% else %}500{% endif %}"
+                    {% if f == 'email' %}
+                        inputmode="email"
+                        autocomplete="email"
+                    {% endif %}
                     {% if f == 'registered_business_name' %}required{% endif %}
                 >
 

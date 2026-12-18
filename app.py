@@ -1167,14 +1167,22 @@ def create_app():
 
          password_error = validate_password(password)
 
-         if not username or not name or password_error or role not in ("admin", "staff", "viewer"):
+         if (
+             not username
+             or len(username) > 80
+             or not name
+             or len(name) > 160
+             or password_error
+             or role not in ("admin", "staff", "viewer")
+         ):
              flash(
                  password_error or "Please provide valid account details.",
                  "danger"
              )
 
          elif email and (
-             email.count("@") != 1
+             len(email) > 254
+             or email.count("@") != 1
              or " " in email
              or "." not in email.split("@")[-1]
          ):
@@ -1237,7 +1245,8 @@ def create_app():
          flash("Invalid role selected.", "danger")
 
      elif email and (
-         email.count("@") != 1
+         len(email) > 254
+         or email.count("@") != 1
          or " " in email
          or "." not in email.split("@")[-1]
      ):
@@ -1405,6 +1414,7 @@ def create_app():
   duplicates=db.session.query(Member.registration_no,func.count(Member.id).label("n")).filter(Member.registration_no.isnot(None),Member.registration_no!="").group_by(Member.registration_no).having(func.count(Member.id)>1).order_by(func.count(Member.id).desc()).all()
   recent_backup_note="SQLite backup is available below." if db.engine.dialect.name=="sqlite" else "This deployment uses PostgreSQL. Use pg_dump for backups; SQLite download is disabled."
   return render_template("database.html",total=total,archived=archived,duplicates=duplicates,backup_note=recent_backup_note,dialect=db.engine.dialect.name)
+
  @app.route("/database/backup")
  @admin
  def database_backup():
@@ -1541,9 +1551,75 @@ def create_app():
  return app
 
 def save_form(m):
- fields=["registered_business_name","business_sector","sub_sector","business_address","industry_type","organization_type","year_joined","registration_no","business_size","workforce_classification","official_representatives","representative_gender","position","telephone","fax","cellphone","email","alternate_representative","remarks"]
- for f in fields: setattr(m,f,request.form.get(f,"").strip() or None)
- m.membership_status=request.form.get("membership_status","Active")
+    business_name = request.form.get(
+        "registered_business_name", ""
+    ).strip()
+
+    if not business_name:
+        abort(400)
+
+    fields = [
+        "registered_business_name",
+        "business_sector",
+        "sub_sector",
+        "business_address",
+        "industry_type",
+        "organization_type",
+        "year_joined",
+        "registration_no",
+        "business_size",
+        "workforce_classification",
+        "official_representatives",
+        "representative_gender",
+        "position",
+        "telephone",
+        "fax",
+        "cellphone",
+        "email",
+        "alternate_representative",
+        "remarks"
+    ]
+
+    email = request.form.get("email", "").strip()
+
+    if email and (
+         len(email) > 254
+         or email.count("@") != 1
+         or " " in email
+         or "." not in email.split("@")[-1]
+     ):
+        abort(400)
+
+    for f in fields:
+        value = request.form.get(f, "").strip()
+
+        max_length = (
+            2000
+            if f in ("business_address", "remarks")
+            else 500
+        )
+
+        if len(value) > max_length:
+            abort(400)
+
+        setattr(m, f, value or None)
+
+    allowed_statuses = {
+        "Active",
+        "On Leave",
+        "Withdrawn",
+        "Non-Renewal"
+    }
+
+    status = request.form.get(
+        "membership_status",
+        "Active"
+    ).strip()
+
+    if status not in allowed_statuses:
+        abort(400)
+
+    m.membership_status = status
 
 app = create_app()
 

@@ -17,12 +17,12 @@
 
         <label>
             Full name
-            <input name="full_name" required>
+            <input name="full_name" maxlength="160" required>
         </label>
 
         <label>
             Username
-            <input name="username" required autocomplete="off">
+            <input name="username" maxlength="80" required autocomplete="off">
         </label>
 
         <label>
@@ -185,7 +185,7 @@
                                 <form
                                     method="POST"
                                     action="{{ url_for('delete_user', uid=u.id) }}"
-                                    onsubmit="return confirm('Are you sure you want to permanently delete the account for {{ u.username }}? This action cannot be undone.');"
+                                    onsubmit="return confirm('Are you sure you want to permanently delete this user account? This action cannot be undone.');"
                                 >
                                     <input
                                         type="hidden"
