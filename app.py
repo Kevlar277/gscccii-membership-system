@@ -1547,7 +1547,31 @@ def create_app():
     return get_default_per_page()
 
  @app.errorhandler(403)
- def forbidden(e): return render_template("error.html",code=403,message="You do not have permission."),403
+ def forbidden(e):
+     return render_template(
+         "error.html",
+         code=403,
+         message="You do not have permission."
+     ), 403
+
+ @app.errorhandler(404)
+ def page_not_found(e):
+     return render_template(
+         "error.html",
+         code=404,
+         message="The page or record you requested could not be found."
+     ), 404
+
+ @app.errorhandler(500)
+ def internal_server_error(e):
+     db.session.rollback()
+
+     return render_template(
+         "error.html",
+         code=500,
+         message="An unexpected error occurred. Please try again later."
+     ), 500
+
  return app
 
 def save_form(m):

@@ -1,1 +1,18 @@
-{% extends 'base.html' %}{% block content %}<h1>Error {{code}}</h1><p>{{message}}</p><a href="{{url_for('dashboard')}}">Dashboard</a>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Error {{ code }}</h1>
+</div>
+
+<section>
+    <p>{{ message }}</p>
+
+    <a href="{{ url_for('dashboard') if current_user.is_authenticated else url_for('login') }}">
+        {{ 'Dashboard' if current_user.is_authenticated else 'Login' }}
+    </a>
+</section>
+
+{% endblock %}
