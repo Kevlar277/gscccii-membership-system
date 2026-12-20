@@ -3,6 +3,7 @@ from datetime import datetime, timezone, timedelta
 import hashlib
 import secrets
 import sqlite3, tempfile
+import logging
 from dotenv import load_dotenv
 from functools import wraps
 from flask import Flask, app, render_template, request, redirect, url_for, flash, send_file, abort, after_this_request, session
@@ -477,6 +478,7 @@ def validate_password(password):
 def log(action,typ=None,rid=None,details=None): db.session.add(AuditLog(user_id=current_user.id if current_user.is_authenticated else None,action=action,record_type=typ,record_id=rid,details=details))
 def create_app():
  app = Flask(__name__, instance_relative_config=True)
+ app.logger.setLevel(logging.INFO)
  os.makedirs(app.instance_path, exist_ok=True)
 
  # Environment-specific security configuration
@@ -1564,6 +1566,11 @@ def create_app():
 
  @app.errorhandler(500)
  def internal_server_error(e):
+     app.logger.error(
+         "An internal server error occurred.",
+         exc_info=(type(e), e, e.__traceback__)
+     )
+
      db.session.rollback()
 
      return render_template(
