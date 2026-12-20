@@ -483,6 +483,12 @@ def create_app():
 
  # Environment-specific security configuration
  app_env = os.getenv("APP_ENV", "development")
+
+ if app_env not in ("development", "production"):
+     raise RuntimeError(
+         "APP_ENV must be either 'development' or 'production'."
+     )
+
  secret_key = os.getenv("SECRET_KEY")
  ratelimit_storage_uri = os.getenv("RATELIMIT_STORAGE_URI")
 
@@ -538,8 +544,19 @@ def create_app():
   SECRET_KEY=secret_key,
   PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
   SQLALCHEMY_DATABASE_URI=database_url,
+  
+  SQLALCHEMY_ENGINE_OPTIONS={
+      "pool_pre_ping": True
+  },
+  
   SQLALCHEMY_TRACK_MODIFICATIONS=False,
   MAX_CONTENT_LENGTH=16 * 1024 * 1024,
+  
+  TRUSTED_HOSTS=(
+      ["gscccii-membership-system.onrender.com"]
+      if app_env == "production"
+      else None
+  ),
 
   RATELIMIT_STORAGE_URI=ratelimit_storage_uri,
 
