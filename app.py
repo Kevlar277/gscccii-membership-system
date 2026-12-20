@@ -536,6 +536,7 @@ def create_app():
 
  app.config.update(
   SECRET_KEY=secret_key,
+  PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
   SQLALCHEMY_DATABASE_URI=database_url,
   SQLALCHEMY_TRACK_MODIFICATIONS=False,
   MAX_CONTENT_LENGTH=16 * 1024 * 1024,
@@ -606,6 +607,7 @@ def create_app():
             and u.check_password(request.form.get("password", ""))
         ):
             session.clear()
+            session.permanent = True
             login_user(u)
             session["session_version"] = u.session_version
 
@@ -1353,6 +1355,7 @@ def create_app():
 
  @app.route("/users/<int:uid>/reset-password", methods=["GET", "POST"])
  @admin
+ @limiter.limit("5 per hour", methods=["POST"])
  def admin_reset_password(uid):
      u = db.get_or_404(User, uid)
 
