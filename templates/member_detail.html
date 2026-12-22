@@ -14,7 +14,7 @@
     {% endif %}
 </p>
 
-<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 12px 0;">
+<div class="member-actions">
 
     {% if current_user.role in ['admin', 'staff'] and not member.is_archived %}
         <a href="{{ url_for('edit', mid=member.id) }}">Edit record</a>
@@ -24,8 +24,8 @@
 
         <form method="post"
               action="{{ url_for('archive', mid=member.id) }}"
-              onsubmit="return confirm('Archive this membership record? It will be retained for reference.')"
-              style="margin: 0;">
+              class="member-action-form"
+              data-confirm="Archive this membership record? It will be retained for reference.">
 
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit">Archive record</button>
@@ -37,8 +37,8 @@
 
         <form method="post"
               action="{{ url_for('restore_member', mid=member.id) }}"
-              onsubmit="return confirm('Restore this membership record to the active directory while preserving its membership status?')"
-              style="margin: 0;">
+              class="member-action-form"
+              data-confirm="Restore this membership record to the active directory while preserving its membership status?">
 
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button type="submit">Restore member</button>

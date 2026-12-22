@@ -327,6 +327,19 @@ a:focus-visible {
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
+/* Member Detail Actions */
+.member-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+
+.member-action-form {
+    margin: 0;
+}
+
 .flash {
     padding: 12px;
     background: #e8f5ec;
@@ -409,16 +422,28 @@ a:focus-visible {
     text-align: right;
 }
 
-.bar-track {
+.bar-progress {
+    display: block;
+    width: 100%;
     height: 9px;
-    background: #edf1f5;
+    border: 0;
     border-radius: 20px;
     overflow: hidden;
+    appearance: none;
+    background: #edf1f5;
 }
 
-.bar-track span {
-    display: block;
-    height: 100%;
+.bar-progress::-webkit-progress-bar {
+    background: #edf1f5;
+    border-radius: 20px;
+}
+
+.bar-progress::-webkit-progress-value {
+    background: #3977a9;
+    border-radius: 20px;
+}
+
+.bar-progress::-moz-progress-bar {
     background: #3977a9;
     border-radius: 20px;
 }

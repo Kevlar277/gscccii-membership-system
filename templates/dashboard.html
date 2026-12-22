@@ -112,9 +112,11 @@
                 </b>
             </div>
 
-            <div class="bar-track">
-                <span style="width: {{ (n / non_archived * 100) if non_archived > 0 else 0 }}%"></span>
-            </div>
+            <progress
+                class="bar-progress"
+                max="100"
+                value="{{ (n / non_archived * 100) if non_archived > 0 else 0 }}"
+            ></progress>
         </div>
 
         {% else %}

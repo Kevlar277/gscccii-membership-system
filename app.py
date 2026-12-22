@@ -542,6 +542,7 @@ def create_app():
 
  app.config.update(
   SECRET_KEY=secret_key,
+  DEBUG=False,
   PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
   SQLALCHEMY_DATABASE_URI=database_url,
   
@@ -1564,10 +1565,21 @@ def create_app():
      )
 
      for m in members:
-         sh.append([
-             getattr(m, x[1])
-             for x in cols
-         ])
+         row = []
+
+         for _, field in cols:
+             value = getattr(m, field)
+
+             if isinstance(value, str):
+                 value = value.replace("\x00", "")
+
+             row.append(value)
+
+         sh.append(row)
+
+         for cell in sh[sh.max_row]:
+             if isinstance(cell.value, str):
+                 cell.data_type = "s"
 
      sh.freeze_panes = "A2"
      sh.auto_filter.ref = sh.dimensions
@@ -1723,6 +1735,19 @@ def add_security_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self'; "
+        "style-src 'self'; "
+        "img-src 'self'; "
+        "font-src 'self'; "
+        "connect-src 'self'; "
+        "form-action 'self'; "
+        "base-uri 'self'; "
+        "frame-ancestors 'self'; "
+        "object-src 'none'"
+    )
 
     return response
 

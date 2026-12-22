@@ -40,7 +40,6 @@
                 <button
                     type="button"
                     class="password-toggle"
-                    onclick="togglePassword('login-password', this)"
                     aria-label="Show password"
                     aria-pressed="false"
                 >
@@ -60,20 +59,5 @@
     </form>
 
 </section>
-
-<script>
-function togglePassword(inputId, button) {
-    const input = document.getElementById(inputId);
-    const isPassword = input.type === "password";
-
-    input.type = isPassword ? "text" : "password";
-    button.textContent = isPassword ? "Hide" : "Show";
-    button.setAttribute(
-        "aria-label",
-        isPassword ? "Hide password" : "Show password"
-    );
-    button.setAttribute("aria-pressed", String(isPassword));
-}
-</script>
 
 {% endblock %}

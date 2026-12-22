@@ -61,7 +61,7 @@
         <input type="hidden" name="business_size" value="{{ business_size }}">
 
         <label for="per_page">Members per page:</label>
-        <select name="per_page" id="per_page" onchange="this.form.submit()">
+        <select name="per_page" id="per_page" class="auto-submit-on-change">
             <option value="10" {% if per_page == 10 %}selected{% endif %}>10</option>
             <option value="20" {% if per_page == 20 %}selected{% endif %}>20</option>
             <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
