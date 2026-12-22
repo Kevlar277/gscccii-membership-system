@@ -1231,7 +1231,51 @@ def create_app():
 
              db.session.commit()
 
-             flash("Account created.", "success")
+             if u.email:
+                 token = generate_email_verification_token(u)
+
+                 verification_url = url_for(
+                     "verify_email",
+                     token=token,
+                     _external=True
+                 )
+
+                 body = (
+                     f"Hello {u.full_name},\n\n"
+                     "Your account for the GSCCCII Membership "
+                     "System has been created.\n\n"
+                     "Please verify your email address by opening "
+                     "this link:\n\n"
+                     f"{verification_url}\n\n"
+                     "This link expires in 30 minutes and can only "
+                     "be used once.\n\n"
+                     "If you did not expect this account, please "
+                     "contact the GSCCCII Secretariat."
+                 )
+
+                 sent = send_email(
+                     u.email,
+                     "Verify Your Email - GSCCCII Membership System",
+                     body
+                 )
+
+                 if sent:
+                     flash(
+                         "Account created. Verification email sent.",
+                         "success"
+                     )
+                 else:
+                     flash(
+                         "Account created, but the verification email "
+                         "could not be sent. The user can resend it "
+                         "after logging in.",
+                         "warning"
+                     )
+             else:
+                 flash(
+                     "Account created without an email address.",
+                     "success"
+                 )
 
              return redirect(url_for("users"))
 
