@@ -1550,7 +1550,7 @@ def create_app():
          ("Business Size", "business_size"),
          ("Workforce Classification", "workforce_classification"),
          ("Official Representative/s", "official_representatives"),
-         ("Representative Gender (source heading blank)", "representative_gender"),
+         ("Representative (M/F)", "representative_gender"),
          ("Position", "position"),
          ("Tel. No.", "telephone"),
          ("Fax No.", "fax"),
