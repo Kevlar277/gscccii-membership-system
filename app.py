@@ -965,7 +965,10 @@ def create_app():
          )
          .filter_by(is_archived=False)
          .group_by(Member.business_sector)
-         .order_by(func.count(Member.id).desc())
+         .order_by(
+             func.count(Member.id).desc(),
+             Member.business_sector.asc()
+         )
          .all()
      )
 
@@ -976,6 +979,10 @@ def create_app():
          )
          .filter_by(is_archived=False)
          .group_by(Member.membership_status)
+         .order_by(
+             func.count(Member.id).desc(),
+             Member.membership_status.asc()
+         )
          .all()
      )
 
